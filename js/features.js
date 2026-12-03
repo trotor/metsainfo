@@ -62,12 +62,12 @@ export const FEATURES = {
     esittely: { product: null, kokeilu: false },
     // Kokeilu #40–#43 (Tero 3.12.2026): maastotyökalut hinta-arvion kertaostossa.
     // verkossaMaksuton: verkkoversiossa (ei sovellus) auki ilman ostoa
-    perille: { product: PRODUCT_ID, kokeilu: true },
-    mittaus: { product: PRODUCT_ID, kokeilu: true, verkossaMaksuton: true },
-    vienti: { product: PRODUCT_ID, kokeilu: true, verkossaMaksuton: true },
-    hiili: { product: PRODUCT_ID, kokeilu: true },
+    perille: { product: PRODUCT_ID, kokeilu: false },
+    mittaus: { product: PRODUCT_ID, kokeilu: false, verkossaMaksuton: true },
+    vienti: { product: PRODUCT_ID, kokeilu: false, verkossaMaksuton: true },
+    hiili: { product: PRODUCT_ID, kokeilu: false },
     // Kokeilu #44: kiinteistön kartta ja tiedot laitteelle maastoon (js/maastoon/), kertaostossa
-    maastoon: { product: PRODUCT_ID, kokeilu: true }
+    maastoon: { product: PRODUCT_ID, kokeilu: false }
 };
 
 /**

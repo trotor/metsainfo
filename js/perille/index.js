@@ -38,7 +38,7 @@ const locked = () => !isUnlocked('perille');
 const wgs = (p) => proj4('EPSG:3067', 'WGS84', p);
 
 export function startPerille() {
-    addHelpSection({ id: 'perille', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
+    addHelpSection({ id: 'perille', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html });
 
     const ui = {
         target: null,       // { point: [x, y], nimi }

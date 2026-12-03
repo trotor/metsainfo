@@ -1,10 +1,10 @@
 /**
- * Maastoon ilman verkkoa (kokeilu, #44): avatun kiinteistön karttaruudut,
+ * Maastoon ilman verkkoa (#44, 4.2.0): avatun kiinteistön karttaruudut,
  * rajat ja kuviot laitteelle, jotta ne näkyvät metsässä ilman kenttää. Alue-
  * välilehdellä valmiin kokoinen ruutu pysyy näkyvän kartan keskellä ja sen alla
  * olevan kartan ruudut tallennetaan (ilman kuvioita).
  * Hinta-arvion kertaostossa (js/features.js 'maastoon'); jo tallennetut voi
- * avata ja poistaa myös lukittuna. Vain kokeilubuildissa (VITE_KOKEILU=1).
+ * avata ja poistaa myös lukittuna.
  * Suunnitelma: docs/plans/2026-12-03-maastoon-ilman-verkkoa-design.md
  *
  * Ruudut näytetään ydinsovelluksen koukulla (js/karttaruudut.js
@@ -58,7 +58,7 @@ async function koosta(blob, osa) {
 }
 
 export function startMaastoon() {
-    addHelpSection({ id: 'maastoon', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
+    addHelpSection({ id: 'maastoon', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html });
 
     const ui = {
         ctx: null, tasot: null, lataus: null, poistettava: null, viesti: null, tuettu: null,

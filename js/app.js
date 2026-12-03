@@ -87,16 +87,17 @@ function init() {
     // Kokeilut vain kokeilubuildissa (TestFlight, kehitys): tavallinen build
     // karsii haaran ja dynaamisen importin pois kokonaan
     const kokeilut = import.meta.env?.VITE_KOKEILU === '1'
-        ? Promise.all([import('./asetukset/index.js'), import('./perille/index.js'), import('./mittaus/index.js'),
-            import('./vienti/index.js'), import('./hiili/index.js'), import('./maastoon/index.js')])
+        ? Promise.all([import('./asetukset/index.js')])
         : Promise.resolve([]);
     Promise.all([
         import('./maasto/index.js'), import('./lahihaku/index.js'), import('./suosikit/index.js'),
         import('./korkeusmalli/index.js'), import('./saavutettavuus/index.js'),
         import('./valinta/index.js'), import('./rajoitteet/index.js'), import('./retkeily/index.js'), import('./arvovari/index.js'),
         import('./huomiot/index.js'), import('./lapinakyvyys/index.js'), import('./latvusmalli/index.js'),
-        import('./esittely/index.js'), kokeilut
-    ]).then(([maasto, lahihaku, suosikit, korkeusmalli, saavutettavuus, valinta, rajoitteet, retkeily, arvovari, huomiot, lapinakyvyys, latvusmalli, esittely, [asetukset, perille, mittaus, vienti, hiili, maastoon]]) => {
+        import('./esittely/index.js'), import('./perille/index.js'), import('./mittaus/index.js'),
+        import('./vienti/index.js'), import('./hiili/index.js'), import('./maastoon/index.js'), kokeilut
+    ]).then(([maasto, lahihaku, suosikit, korkeusmalli, saavutettavuus, valinta, rajoitteet, retkeily, arvovari, huomiot, lapinakyvyys, latvusmalli, esittely,
+        perille, mittaus, vienti, hiili, maastoon, [asetukset]]) => {
         maasto.startMaasto();
         lahihaku.startLahihaku();
         suosikit.startSuosikit();
@@ -110,13 +111,13 @@ function init() {
         arvovari.startArvovari();
         huomiot.startHuomiot();
         lapinakyvyys.startLapinakyvyys();
-        // Kokeilu #40–#43: maastotyökalut (hinta-arvion kertaostossa)
-        perille?.startPerille();
-        mittaus?.startMittaus();
-        vienti?.startVienti();
-        hiili?.startHiili();
-        // Kokeilu #44: maastoon ilman verkkoa (ei kuvaustilassa: ei oikeaa karttaa)
-        if (!KUVAUSTILA) maastoon?.startMaastoon();
+        // Maastotyökalut #40–#44 (hinta-arvion kertaostossa, 4.2.0)
+        perille.startPerille();
+        mittaus.startMittaus();
+        vienti.startVienti();
+        hiili.startHiili();
+        // Maastoon ilman verkkoa (ei kuvaustilassa: ei oikeaa karttaa)
+        if (!KUVAUSTILA) maastoon.startMaastoon();
         // Viimeisenä: esittely kokoaa muiden ilmoittamat työkalut ja väritykset
         esittely.startEsittely();
     });

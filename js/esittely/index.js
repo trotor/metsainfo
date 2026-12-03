@@ -30,6 +30,7 @@ import { T } from './teksti.js';
 import { TILA_KEY, OSTO_KEY, VIHJE_KEY, UUTTA_KEY, UUTTA_VERSIO, lue, tallenna, naytetaankoAlussa, naytetaankoOsto, aiempiOsto, maksulliset, sijoita, naytetaankoZoomVihje, vanhaKayttaja, naytetaankoUutta } from './logiikka.js';
 import { KUVAUSTILA } from '../demo/kuvaustila.js';
 import { registerBackStep } from '../ui/back.js';
+import { isNative } from '../platform/index.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
@@ -200,20 +201,19 @@ function tarkistaOsto() {
 
 /* ---------- Uutta-ikkuna (päivittäjille kerran versiota kohden) ---------- */
 
-/** Versiossa 4.1 tulleet työkalut (js/ui/tyokalut.js), vain tässä buildissa rekisteröidyt. */
-const UUDET_TYOKALUT = ['maasto', 'lahihaku', 'valinta', 'huomiot'];
+/** Versiossa 4.2 tulleet työkalut (js/ui/tyokalut.js), vain tässä buildissa rekisteröidyt. */
+const UUDET_TYOKALUT = ['perille', 'mittaus', 'vienti', 'maastoon'];
 
 function uutuudetHtml() {
     const tyokalut = rekisteroidyt().tyokalut.filter(t => UUDET_TYOKALUT.includes(t.id));
     const napit = tyokalut.map(t => `<button type="button" class="es-tyokalu" data-es="tyokalu" data-id="${esc(t.id)}"><span class="es-tyokalu-ikoni" aria-hidden="true">${t.icon || ''}</span>${esc(t.label)}</button>`).join('');
     const rivit = [
         tyokalut.length ? `<li>${esc(T.uuttaTyokalut)}<div class="es-tyokalut">${napit}</div></li>` : '',
-        `<li>${esc(T.uuttaSaavutettavuus)}</li>`,
-        `<li>${esc(T.uuttaRajoitteet)}</li>`,
-        `<li>${esc(T.uuttaTasot)}</li>`,
-        estimateEnabled() ? `<li>${esc(T.uuttaArvo)}</li>` : ''
+        `<li>${esc(T.uuttaHiili)}</li>`,
+        `<li>${esc(T.uuttaAlue)}</li>`
     ].join('');
-    return `<p>${esc(T.uutta)}</p><ul class="es-lista es-uutta">${rivit}</ul><p class="es-huomio">${esc(T.uuttaHuomio)}</p>`;
+    const huomio = isNative() ? T.uuttaHuomio : `${T.uuttaHuomio} ${T.uuttaVerkossa}`;
+    return `<p>${esc(T.uutta)}</p><ul class="es-lista es-uutta">${rivit}</ul><p class="es-huomio">${esc(huomio)}</p>`;
 }
 
 function naytaUutuudet() {

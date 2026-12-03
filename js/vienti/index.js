@@ -32,7 +32,7 @@ const locked = () => !isUnlocked('vienti');
 const areasOf = (parcel) => (parcel ? (parcel.parts ? parcel.parts : [parcel]).map(p => p.geometry).filter(Boolean) : []);
 
 export function startVienti() {
-    addHelpSection({ id: 'vienti', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
+    addHelpSection({ id: 'vienti', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html });
 
     const ui = { ctx: null, muoto: 'geojson', mukaan: { rajat: true, kuviot: true, huomiot: true }, busy: false };
 

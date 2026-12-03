@@ -95,7 +95,7 @@ export function naytetaankoZoomVihje({ zoom, minZoom, kiinteistoAuki, suljettu }
  * UUTTA_VERSIO kasvatetaan, kun ikkunan sisältö vaihdetaan uuteen versioon.
  */
 export const UUTTA_KEY = 'metsainfo.uutta';
-export const UUTTA_VERSIO = '4.1';
+export const UUTTA_VERSIO = '4.2';
 const EI_KAYTTOA = ['metsainfo.esittely', UUTTA_KEY, 'metsainfo.kieli', 'metsainfo.devOstot'];
 
 /** Onko laitteella aiemman käytön jälkiä (avaimet luettu ennen kuin tämä käynnistys kirjoittaa mitään). */

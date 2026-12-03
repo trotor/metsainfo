@@ -308,14 +308,17 @@ describe('toimintojen avaus (features.js)', () => {
         // Sovelluksessa verkossaMaksuton ei vaikuta: Mittaa käyttäytyy kuten Vie perille
         expect(isUnlocked('mittaus', store(false, false), app)).toBe(isUnlocked('perille', store(false, false), app));
     });
-    it('ostonäkymän lista: kokeilussa oleva toiminto vain kokeilubuildissa', async () => {
+    it('ostonäkymän lista: maastotyökalut julkaistu (4.2.0) ja mukana kauppabuildissa', async () => {
         const { etuToiminnot } = await import('../js/ui/estimate.js');
         const kauppa = etuToiminnot(false).map(([id]) => id);
-        const kokeilu = etuToiminnot(true).map(([id]) => id);
-        expect(kauppa).toContain('arvovari');
-        expect(kauppa).not.toContain('hiili');
-        expect(kauppa).not.toContain('maastoon');
-        expect(kokeilu).toEqual(expect.arrayContaining(['arvovari', 'perille', 'mittaus', 'vienti', 'hiili', 'maastoon']));
+        expect(kauppa).toEqual(['arvovari', 'perille', 'mittaus', 'vienti', 'hiili', 'maastoon']);
+        expect(etuToiminnot(true).map(([id]) => id)).toEqual(kauppa);
+    });
+    it('verkkoversiossa ilman kauppaa julkaistut maksulliset lukossa, Mittaa ja Vienti auki', async () => {
+        const { isUnlocked } = await import('../js/features.js');
+        const web = { native: false };
+        for (const id of ['perille', 'hiili', 'maastoon']) expect(isUnlocked(id, store(false, false), web)).toBe(false);
+        for (const id of ['mittaus', 'vienti']) expect(isUnlocked(id, store(false, false), web)).toBe(true);
     });
     it('maksuton lisätoiminto merkitään myöhemmin ehkä maksulliseksi', async () => {
         const { myohemminMaksullinen } = await import('../js/features.js');

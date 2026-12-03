@@ -59,7 +59,7 @@ Metsäinfon lähdekoodi ja käyttämät aineistot ovat avoimia, ja juuri siksi s
 
 - **Toimii heti puhelimessa.** Lataa App Storesta tai Google Playsta, avaa kiinteistö ja näe arvo. Ei asennuksia, ohjelmointia, tunnuksia eikä taulukoita.
 - **Pysyy ajan tasalla.** Kantohinnat haetaan automaattisesti, ja sovellus päivittyy kaupan kautta, kun rajapinnat tai aineistot muuttuvat.
-- **Kertaosto, ei tilausta.** Yksi osto avaa hinta-arvion kaikille kiinteistöille. Hintojen päivittyminen ei maksa lisää. Ostoksen voi palauttaa uuteen laitteeseen.
+- **Kertaosto, ei tilausta.** Yksi osto avaa hinta-arvion kaikille kiinteistöille sekä maastotyökalut (Vie perille, Mittaa, Vienti, Hiili ja Ilman verkkoa). Hintojen päivittyminen ei maksa lisää. Ostoksen voi palauttaa uuteen laitteeseen.
 - **Kokeile ennen kuin ostat.** *Kokeile esimerkkimetsällä* näyttää koko toiminnon maksutta kuvitteellisella kiinteistöllä.
 - **Tukee kehitystä.** Ostot rahoittavat uusia ominaisuuksia, joita testiversiossa jo kokeillaan (alla).
 
@@ -72,6 +72,16 @@ Ajantasainen hinta näkyy sovelluksen ostonäkymässä. Osto tehdään App Store
 </p>
 
 ---
+
+## Uutta versiossa 4.2.0
+
+### Maastotyökalut hinta-arvion kertaostoon
+Sovelluksissa nämä kuuluvat hinta-arvion kertaostoon. Verkkoversiossa Mittaa ja Vienti ovat maksuttomia.
+- **Vie perille** – matka, ilmansuunta ja kompassinuoli omasta sijainnista huomioon, kuvioon tai kartalta valittuun kohtaan, ja kartalla viiva perille. Esimerkiksi tuulenkaadon tai rajapyykin löytämiseen maastossa.
+- **Mittaa kartalta** – matka, pinta-ala ja ympärysmitta napauttamalla kartalta tai kävellen omasta sijainnista (esim. ajouran pituus tai hakkuualan koko).
+- **Vie tiedostoksi** – kiinteistön rajat, kuviot tietoineen ja huomiot GeoJSON-, KML- tai GPX-tiedostona esimerkiksi QGIS:iin, Google Earthiin, GPS-laitteeseen tai metsäurakoitsijalle.
+- **Hiili puustossa** – kiinteistön, valinnan ja kuvion puuston hiilivarasto ja vuotuinen hiilen sidonta (t CO₂). Laskenta perustuu Luonnonvarakeskuksen valtakunnan metsien inventoinnin (VMI13) biomassatilastoihin ja Suomen kasvihuonekaasuinventaarion muuntokertoimiin. [Miten hiili lasketaan →](docs/hiililaskenta.md)
+- **Maastoon ilman verkkoa** – avatun kiinteistön kartta (peruskartta, taustakartta ja/tai ilmakuva), rajat ja kuviot tallennetaan laitteelle, jotta ne näkyvät metsässä ilman kenttää. Kortti näyttää arvion koosta ennen latausta. Alue-välilehdellä kartan keskelle tulee valmiin kokoinen ruutu (1, 2 tai 3 km), jonka alla olevan kartan voi tallentaa siirtämällä karttaa, esimerkiksi tien metsään tai naapuritilat.
 
 ## Uutta versiossa 4.1.0
 
@@ -93,13 +103,6 @@ Nämä työkalut ovat nyt maksuttomia. Osa niistä voi myöhemmin muuttua erikse
 
 ### Testiversiossa (TestFlight)
 - **Kielet** – suomi, ruotsi ja englanti.
-
-Hinta-arvion kertaostoon. Kun nämä julkaistaan, Mittaa ja Vienti tulevat verkkoversioon maksuttomina:
-- **Vie perille** – matka, ilmansuunta ja kompassinuoli omasta sijainnista huomioon, kuvioon tai kartalta valittuun kohtaan, ja kartalla viiva perille. Esimerkiksi tuulenkaadon tai rajapyykin löytämiseen maastossa.
-- **Mittaa kartalta** – matka, pinta-ala ja ympärysmitta napauttamalla kartalta tai kävellen omasta sijainnista (esim. ajouran pituus tai hakkuualan koko).
-- **Vie tiedostoksi** – kiinteistön rajat, kuviot tietoineen ja huomiot GeoJSON-, KML- tai GPX-tiedostona esimerkiksi QGIS:iin, Google Earthiin, GPS-laitteeseen tai metsäurakoitsijalle.
-- **Hiili puustossa** – kiinteistön, valinnan ja kuvion puuston hiilivarasto ja vuotuinen hiilen sidonta (t CO₂). Laskenta perustuu Luonnonvarakeskuksen valtakunnan metsien inventoinnin (VMI13) biomassatilastoihin ja Suomen kasvihuonekaasuinventaarion muuntokertoimiin. [Miten hiili lasketaan →](docs/hiililaskenta.md)
-- **Maastoon ilman verkkoa** – avatun kiinteistön kartta (peruskartta, taustakartta ja/tai ilmakuva), rajat ja kuviot tallennetaan laitteelle, jotta ne näkyvät metsässä ilman kenttää. Kortti näyttää arvion koosta ennen latausta. Alue-välilehdellä kartan keskelle tulee valmiin kokoinen ruutu (1, 2 tai 3 km), jonka alla olevan kartan voi tallentaa siirtämällä karttaa, esimerkiksi tien metsään tai naapuritilat.
 
 ---
 

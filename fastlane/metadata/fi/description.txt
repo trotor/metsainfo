@@ -1,4 +1,4 @@
-Metsäinfo näyttää Suomen metsävaratiedot kartalla. Hae kiinteistötunnuksella tai napauta kiinteistöä kartalta, niin saat yhteenvedon sen metsikkökuvioista: puuston määrän, puulajit, iän sekä hakkuu- ja hoitoehdotukset. Lisäosana puukaupan hinta-arvio.
+Metsäinfo näyttää Suomen metsävaratiedot kartalla. Hae kiinteistötunnuksella tai napauta kiinteistöä kartalta, niin saat yhteenvedon sen metsikkökuvioista: puuston määrän, puulajit, iän sekä hakkuu- ja hoitoehdotukset. Lisäosana puukaupan hinta-arvio ja maastotyökalut.
 
 Sovellus on tehty käytettäväksi myös maastossa.
 
@@ -25,7 +25,6 @@ TYÖKALUT
 • Valitse kuvioita myös kiinteistörajojen yli ja katso valinnan yhteenveto
 • Huomioitavaa metsätöissä: muinaisjäännökset, luonnonsuojelu- ja Natura-alueet sekä metsälain erityisen tärkeät elinympäristöt kiinteistön alueelta
 • Suosikkikiinteistöt ja omat muistiinpanot
-• Lyhyt esittely ensimmäisellä avauksella
 • Työkalut ovat nyt maksuttomia. Osa niistä voi myöhemmin muuttua erikseen ostettaviksi tai kuukausimaksullisiksi.
 
 KARTAT JA TASOT
@@ -37,6 +36,14 @@ KARTAT JA TASOT
 • Metsälain erityisen tärkeät elinympäristöt
 • Retkeilykohteet: laavut, tulentekopaikat ja reitit
 • Kuvioiden värien läpinäkyvyys ilmakuvan päällä
+
+LISÄOSA: MAASTOTYÖKALUT
+• Vie perille: suunta, matka ja kompassinuoli huomioon, kuvioon tai kartan kohtaan
+• Mittaa: matka ja pinta-ala kartalta tai kävellen
+• Vie tiedostoksi: rajat, kuviot ja huomiot GPX-, KML- tai GeoJSON-tiedostona
+• Hiili: puuston hiilivarasto ja vuotuinen sidonta
+• Ilman verkkoa: kiinteistön tai alueen kartta ja tiedot laitteelle metsään ilman kenttää
+• Kuuluvat samaan kertaostoon kuin hinta-arvio
 
 LISÄOSA: PUUKAUPAN HINTA-ARVIO
 • Ehdotettujen hakkuiden arvo vuosittain alueen tuoreilla kantohinnoilla

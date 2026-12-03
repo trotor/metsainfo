@@ -34,7 +34,7 @@ const toPoint = (latlng) => proj4('WGS84', 'EPSG:3067', [latlng.lng, latlng.lat]
 const toLatLng = (p) => coordsEPSG3067ToLatLng(p);
 
 export function startMittaus() {
-    addHelpSection({ id: 'mittaus', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
+    addHelpSection({ id: 'mittaus', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html });
 
     const ui = { points: [], tapping: false, locating: false, accuracy: null };
     let stopLocating = null;

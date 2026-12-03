@@ -1,7 +1,7 @@
-Uutta versiossa 4.1.0:
-• Uudet maksuttomat työkalut: Kerro tästä paikasta ja metsävisa, Etsi läheltä, huomiot kuvineen ja saavutettavuus
-• Huomioitavaa metsätöissä: muinaisjäännökset, suojelualueet ja erityisen tärkeät elinympäristöt kiinteistöltä
-• Valitse kuvioita kiinteistörajojen yli ja tallenna suosikit
-• Uudet karttatasot: puuston korkeus, maastonmuodot, rinnevarjoste ja retkeilykohteet
-• Hinta-arvioon puuston arvo kartalla
-• Lyhyt esittely ensimmäisellä avauksella
+Uutta versiossa 4.2.0:
+• Vie perille: suunta, matka ja kompassinuoli huomioon, kuvioon tai kartan kohtaan
+• Mittaa: matka ja pinta-ala kartalta tai kävellen
+• Vie tiedostoksi: rajat, kuviot ja huomiot GPX-, KML- tai GeoJSON-tiedostona
+• Hiili: puuston hiilivarasto ja vuotuinen sidonta
+• Ilman verkkoa: kiinteistön tai valitsemasi alueen kartta laitteelle metsään ilman kenttää
+Uudet työkalut kuuluvat hinta-arvion kertaostoon.

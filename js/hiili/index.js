@@ -23,7 +23,7 @@ const locked = () => !isUnlocked('hiili');
 const fmt = (v) => formatNumber(v, Math.abs(v) < 10 ? 1 : 0, locale());
 
 export function startHiili() {
-    addHelpSection({ id: 'hiili', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
+    addHelpSection({ id: 'hiili', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html });
 
     let ctx = null;
 
