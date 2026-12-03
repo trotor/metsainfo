@@ -3,7 +3,7 @@ import '../js/vendor/index.js';
 import { crsEPSG3067 } from '../js/config.js';
 import {
     ruutuVali, valit, ruutuAvaimet, ylempi, kattaa, arvio, liianIso, poistettavat,
-    muotoileKoko, lataa, laajenna, TilaLoppui, RAJAT, ZOOM_MIN, ZOOM_MAX
+    muotoileKoko, lataa, laajenna, TilaLoppui, onTilaVirhe, RAJAT, ZOOM_MIN, ZOOM_MAX
 } from '../js/maastoon/logiikka.js';
 
 // Kuvitteellinen 1 km × 1 km alue
@@ -120,10 +120,41 @@ describe('maastoon: lataus', () => {
         expect(t.puuttuu).toBe(0);
         expect(t.valmiit).toBe(1);
     });
+    it('vastauksen lukuvirhe on yhden ruudun virhe, ei koko latauksen', async () => {
+        let n = 0;
+        const fetchFn = async (url) => ({ ok: true, blob: async () => { if (url === 'b' && ++n <= 2) throw new Error('katkesi'); return blob(); } });
+        const t = await lataa(['a', 'b', 'c'], { fetchFn, tallenna: async () => {}, rinnakkain: 2 });
+        expect(t).toMatchObject({ valmiit: 2, puuttuu: 1 });
+    });
+    it('tilavirhe erotetaan muista tallennusvirheistä', async () => {
+        const fetchFn = async () => ({ ok: true, blob: async () => blob() });
+        const quota = new DOMException('kiintiö', 'QuotaExceededError');
+        const e = await lataa(['a'], { fetchFn, tallenna: async () => { throw quota; } }).catch(x => x);
+        expect(e).toBeInstanceOf(TilaLoppui);
+        expect(onTilaVirhe(e.cause)).toBe(true);
+        expect(onTilaVirhe(new Error('Unexpected internal error'))).toBe(false);
+    });
     it('tyhjä lista', async () => {
         expect(await lataa([], { tallenna: async () => {} })).toEqual({ valmiit: 0, puuttuu: 0, tavut: 0, keskeytetty: false });
     });
     it('taso 14 on tarkin tallennettava', () => {
         expect(ZOOM_MAX).toBe(14);
+    });
+});
+
+describe('maastoon: varasto', () => {
+    it('ei tuettu, jos Cache API puuttuu tai ei avaudu', async () => {
+        const varasto = await import('../js/maastoon/varasto.js');
+        const alkup = globalThis.caches;
+        try {
+            delete globalThis.caches;
+            expect(await varasto.tuettu()).toBe(false);
+            globalThis.caches = { open: () => Promise.reject(new Error('SecurityError')) };
+            expect(await varasto.tuettu()).toBe(false);
+            globalThis.caches = { open: async () => ({}) };
+            expect(await varasto.tuettu()).toBe(true);
+        } finally {
+            if (alkup) globalThis.caches = alkup; else delete globalThis.caches;
+        }
     });
 });

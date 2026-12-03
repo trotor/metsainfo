@@ -25,7 +25,7 @@ import { addHelpSection } from '../ui/ohje-osiot.js';
 import { showPaywall } from '../ui/estimate.js';
 import {
     TASOT, RUUTU_PX, laajenna, valit, ruutuAvaimet, avaimesta, ruutuUrl, ylempi, kattaa,
-    arvio, liianIso, poistettavat, muotoileKoko, lataa, TilaLoppui
+    arvio, liianIso, poistettavat, muotoileKoko, lataa, TilaLoppui, onTilaVirhe
 } from './logiikka.js';
 import * as varasto from './varasto.js';
 import { T } from './teksti.js';
@@ -55,10 +55,13 @@ async function koosta(blob, osa) {
 export function startMaastoon() {
     addHelpSection({ id: 'maastoon', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
 
-    const tuettu = varasto.tuettu();
-    const ui = { ctx: null, tasot: null, lataus: null, poistettava: null, viesti: null };
+    const ui = { ctx: null, tasot: null, lataus: null, poistettava: null, viesti: null, tuettu: null };
+    const pohjat = Object.fromEntries(TASOT.map(t => [t, CONFIG.layers[t]]));
 
-    if (tuettu) {
+    varasto.tuettu().then(ok => {
+        ui.tuettu = ok;
+        if (card.isOpen) render();
+        if (!ok) return;
         setRuutuLahde({
             tallessa: (avain, c) => kattaa(varasto.alueet(), avain, c),
             async hae(avain, c) {
@@ -68,7 +71,9 @@ export function startMaastoon() {
                 return blob && p ? koosta(blob, p.osa) : blob;
             }
         });
-    }
+        // Jo piirretyt ruudut uudelleen, jotta tallennetut tulevat laitteelta
+        state.map?.eachLayer(l => { if (l.options?.ruutuAvain) l.redraw(); });
+    });
 
     const card = createCard({ id: 'maastoon', label: T.nappi, className: 'maastoon-kortti', onClose: () => close() });
     const tool = registerTool({
@@ -117,19 +122,21 @@ export function startMaastoon() {
     async function tallenna() {
         if (locked()) { showPaywall(); return; }
         const k = kohde();
-        if (!k || ui.lataus || !ui.tasot.length) return;
-        const a = arvio(k.laatikot, ui.tasot);
+        if (!k || ui.lataus || !ui.tasot.length || !ui.tuettu) return;
+        const tasot = [...ui.tasot];
+        const a = arvio(k.laatikot, tasot);
         if (liianIso(a)) return;
         const vapaa = await varasto.vapaaTila();
         if (vapaa != null && vapaa < a.tavut * 1.2) { ui.viesti = T.eiTilaa; render(); return; }
         varasto.pyydaPysyva();
 
         const avaimet = ruutuAvaimet(valit(k.laatikot)).map(avaimesta);
-        const urls = ui.tasot.flatMap(t => avaimet.map(c => ruutuUrl(CONFIG.layers[t], c)));
+        const urls = tasot.flatMap(t => avaimet.map(c => ruutuUrl(CONFIG.layers[t], c)));
         const ohjain = new AbortController();
         ui.lataus = { valmiit: 0, yhteensa: urls.length, ohjain };
         ui.viesti = null;
         render();
+        let valmis = false;
         try {
             const tulos = await lataa(urls, {
                 tallenna: varasto.tallennaRuutu,
@@ -145,17 +152,23 @@ export function startMaastoon() {
             varasto.lisaaAlue({
                 id: k.id, nimi: k.nimi, tallennettu: Date.now(), osat: k.laatikot,
                 // Päivitys ei pudota aiemmin tallennettua tasoa: sen ruudut ovat yhä laitteella
-                tasot: [...new Set([...(vanha?.tasot || []), ...ui.tasot])],
+                tasot: [...new Set([...(vanha?.tasot || []), ...tasot])],
                 ruutuja: urls.length, puuttuu: tulos.puuttuu,
                 // Vanhan tason osuus arvioidaan, jos sitä ei ladattu uudelleen
-                tavut: tulos.tavut + (vanha?.tasot.length ? Math.round((vanha.tavut || 0) * vanha.tasot.filter(t => !ui.tasot.includes(t)).length / vanha.tasot.length) : 0)
+                tavut: tulos.tavut + (vanha?.tasot.length ? Math.round((vanha.tavut || 0) * vanha.tasot.filter(t => !tasot.includes(t)).length / vanha.tasot.length) : 0)
             });
+            valmis = true;
             ui.viesti = tulos.puuttuu ? T.puuttuu(tulos.puuttuu) : T.valmis;
             state.map?.eachLayer(l => { if (l.options?.ruutuAvain) l.redraw(); });
         } catch (error) {
             console.error('Maastoon tallennus epäonnistui:', error);
-            ui.viesti = error instanceof TilaLoppui ? T.eiTilaa : T.epaonnistui;
+            ui.viesti = error instanceof TilaLoppui && onTilaVirhe(error.cause) ? T.eiTilaa : T.epaonnistui;
         } finally {
+            // Keskeytetty tai epäonnistunut: pois ruudut, joita mikään tallennettu alue ei käytä
+            if (!valmis) {
+                const kesken = { id: '\u0000lataus', tasot: tasot, osat: k.laatikot };
+                varasto.poistaRuudut(poistettavat(kesken, varasto.alueet(), pohjat)).catch(() => {});
+            }
             ui.lataus = null;
             render();
             // Kortti suljettiin latauksen ajaksi: tulos ilmoituksena
@@ -181,7 +194,6 @@ export function startMaastoon() {
         const kaikki = varasto.alueet();
         const alue = kaikki.find(a => a.id === id);
         if (!alue) return;
-        const pohjat = Object.fromEntries(TASOT.map(t => [t, CONFIG.layers[t]]));
         try {
             await varasto.poista(id, poistettavat(alue, kaikki, pohjat));
         } catch (error) {
@@ -197,7 +209,7 @@ export function startMaastoon() {
     /* ---------- Kortti ---------- */
 
     function tallennusHtml() {
-        if (!tuettu) return `<p class="ma-teksti">${esc(T.eiTuettu)}</p>`;
+        if (ui.tuettu === false) return `<p class="ma-teksti">${esc(T.eiTuettu)}</p>`;
         if (ui.ctx?.parcel?.properties?.valinta) return `<p class="ma-teksti">${esc(T.eiValinta)}</p>`;
         const k = kohde();
         if (!k) return `<p class="ma-teksti">${esc(T.avaaKiinteisto)}</p>`;
@@ -245,7 +257,7 @@ export function startMaastoon() {
             <div class="ma-body">
                 ${tallennusHtml()}
                 ${ui.viesti ? `<p class="ma-viesti" role="status">${esc(ui.viesti)}</p>` : ''}
-                ${tuettu ? `<h3 class="ma-otsikko">${esc(T.tallennetut)}</h3>${listaHtml()}` : ''}
+                ${ui.tuettu !== false ? `<h3 class="ma-otsikko">${esc(T.tallennetut)}</h3>${listaHtml()}` : ''}
                 <p class="ma-pieni">${esc(T.huom)}</p>
             </div>`;
     }

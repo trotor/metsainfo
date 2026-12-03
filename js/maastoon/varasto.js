@@ -10,10 +10,20 @@ const HAKEMISTO = 'metsainfo.maastoon';
 // Chrome hyväksyy välimuistin avaimiksi vain http(s)-osoitteet
 const tietoUrl = (id) => `https://metsainfo.invalid/maastoon/${encodeURIComponent(id)}.json`;
 
-export const tuettu = () => typeof caches !== 'undefined';
-
 let avoin = null;
 const avaa = () => (avoin ??= caches.open(CACHE));
+
+/** Toimiiko tallennus: Cache API on olemassa ja avautuu (WKWebView voi hylätä sen). */
+export async function tuettu() {
+    if (typeof caches === 'undefined') return false;
+    try {
+        await avaa();
+        return true;
+    } catch {
+        avoin = null;
+        return false;
+    }
+}
 
 export function alueet() {
     try {
@@ -57,6 +67,12 @@ export async function tallennaTiedot(id, tiedot) {
 export async function tiedot(id) {
     const res = await (await avaa()).match(tietoUrl(id));
     return res ? res.json() : null;
+}
+
+/** Poistaa ruudut (keskeytetyn tai epäonnistuneen latauksen jäänteet). */
+export async function poistaRuudut(urls) {
+    const cache = await avaa();
+    for (const url of urls) await cache.delete(url);
 }
 
 export async function poista(id, ruutuUrlit) {

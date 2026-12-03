@@ -6,7 +6,8 @@
 export const ORIGIN = [-548576, 8388608];
 export const RUUTU_PX = 256;
 export const ZOOM_MIN = 6;
-/** Tallennettava tarkin taso; taso 15 koostetaan tästä (Kapsin 15 on suurennettu). */
+/** Tallennettava tarkin taso; taso 15 koostetaan tästä (Kapsin taso 15 on tason 14
+ * suurennos: keskimääräinen ero alle 1/255 kaikilla tasoilla, tarkistettu 3.12.2026). */
 export const ZOOM_MAX = 14;
 export const REUNUS_M = 200;
 export const RAJAT = { ruudut: 3000, tavut: 150e6 };
@@ -116,7 +117,11 @@ export function muotoileKoko(tavut, locale = 'fi-FI') {
     return `${f(tavut / 1e9, 1)} ${yks[2]}`;
 }
 
+/** Tallennus epäonnistui (tila loppui tai varasto ei toimi); cause: alkuperäinen virhe. */
 export class TilaLoppui extends Error {}
+
+/** Onko virhe tallennustilan loppuminen (eri selaimilla eri nimet). */
+export const onTilaVirhe = (e) => /quota/i.test(`${e?.name} ${e?.message}`);
 
 /**
  * Lataa osoitteet ja tallentaa ne. rinnakkain hakua kerrallaan, epäonnistunut
@@ -129,14 +134,14 @@ export async function lataa(urls, { fetchFn = (...a) => fetch(...a), tallenna, r
     const yksi = async (url) => {
         for (let yritys = 0; yritys < 2; yritys++) {
             if (signal?.aborted || tilaVirhe) return;
-            let res;
+            let blob;
             try {
-                res = await fetchFn(url, { signal });
+                const res = await fetchFn(url, { signal });
+                if (!res.ok) continue;
+                blob = await res.blob();
             } catch {
                 continue;
             }
-            if (!res.ok) continue;
-            const blob = await res.blob();
             try {
                 await tallenna(url, blob);
             } catch (e) {
@@ -156,6 +161,6 @@ export async function lataa(urls, { fetchFn = (...a) => fetch(...a), tallenna, r
         }
     };
     await Promise.all(Array.from({ length: Math.min(rinnakkain, urls.length) }, tyolainen));
-    if (tilaVirhe) throw new TilaLoppui(String(tilaVirhe?.message || tilaVirhe));
+    if (tilaVirhe) throw new TilaLoppui(String(tilaVirhe?.message || tilaVirhe), { cause: tilaVirhe });
     return { valmiit, puuttuu, tavut, keskeytetty: Boolean(signal?.aborted) };
 }
