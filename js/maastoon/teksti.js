@@ -9,7 +9,7 @@ export const TEKSTIT = {
         sulje: 'Sulje',
         kokeilu: 'Kokeilu',
         eiTuettu: 'Tämä laite tai selain ei tue tallennusta.',
-        avaaKiinteisto: 'Avaa kiinteistö, niin voit tallentaa sen kartan ja metsävaratiedot laitteelle.',
+        avaaKiinteisto: 'Avaa kiinteistö, niin voit tallentaa sen kartan ja metsävaratiedot laitteelle. Pelkän kartan voi tallentaa Alue-välilehdeltä.',
         eiValinta: 'Kuviovalintaa ei voi tallentaa. Avaa kiinteistö.',
         tasot: 'Tallennettava kartta',
         tasoNimet: { peruskartta: 'Peruskartta', taustakartta: 'Taustakartta', ortokuva: 'Ilmakuva' },
@@ -23,6 +23,7 @@ export const TEKSTIT = {
         keskeyta: 'Keskeytä',
         keskeytetty: 'Tallennus keskeytettiin.',
         valmis: 'Kiinteistö on tallennettu laitteelle.',
+        alueValmis: 'Alue on tallennettu laitteelle.',
         puuttuu: (n) => `${n} karttaruutua jäi lataamatta. Päivitä tallennus, kun yhteys on parempi.`,
         eiTilaa: 'Laitteella ei ole tarpeeksi tilaa.',
         epaonnistui: 'Tallennus epäonnistui.',
@@ -35,6 +36,16 @@ export const TEKSTIT = {
         tiedotPuuttuvat: 'Tallennetut tiedot eivät ole enää laitteella. Tallenna kiinteistö uudelleen.',
         kaytossa: (koko) => `Tallennukset vievät noin ${koko}.`,
         kuvaukset: (tasot) => tasot.join(', '),
+        valilehdet: 'Tallennettava',
+        kiinteisto: 'Kiinteistö',
+        alue: 'Alue',
+        tallennetutLkm: (n) => `Tallennetut (${n})`,
+        alueOhje: 'Siirrä karttaa: ruutu pysyy paikallaan ja sen alueen kartta tallennetaan.',
+        koko: 'Koko',
+        kokoNimi: (km) => `${km} × ${km} km`,
+        alueNimi: (km) => `Alue ${km} × ${km} km`,
+        tallennaAlue: 'Tallenna alue',
+        alueHuom: 'Alueelta tallentuu kartta. Kuviot ja rajat tallentuvat Kiinteistö-välilehdeltä.',
         huom: 'Tallennettu kiinteistö avautuu tästä myös ilman verkkoa. Naapurikiinteistöjen rajat, luontokohteet ja metsänkäyttöilmoitukset vaativat verkon.'
     },
     sv: {
@@ -44,7 +55,7 @@ export const TEKSTIT = {
         sulje: 'Stäng',
         kokeilu: 'Försök',
         eiTuettu: 'Den här enheten eller webbläsaren stöder inte lagring.',
-        avaaKiinteisto: 'Öppna en fastighet så kan du spara dess karta och skogsuppgifter på enheten.',
+        avaaKiinteisto: 'Öppna en fastighet så kan du spara dess karta och skogsuppgifter på enheten. Enbart kartan kan sparas under Område.',
         eiValinta: 'Ett figurval kan inte sparas. Öppna en fastighet.',
         tasot: 'Karta som sparas',
         tasoNimet: { peruskartta: 'Grundkarta', taustakartta: 'Bakgrundskarta', ortokuva: 'Flygbild' },
@@ -58,6 +69,7 @@ export const TEKSTIT = {
         keskeyta: 'Avbryt',
         keskeytetty: 'Sparandet avbröts.',
         valmis: 'Fastigheten har sparats på enheten.',
+        alueValmis: 'Området har sparats på enheten.',
         puuttuu: (n) => `${n} kartrutor laddades inte. Uppdatera när förbindelsen är bättre.`,
         eiTilaa: 'Det finns inte tillräckligt med utrymme på enheten.',
         epaonnistui: 'Sparandet misslyckades.',
@@ -70,6 +82,16 @@ export const TEKSTIT = {
         tiedotPuuttuvat: 'De sparade uppgifterna finns inte längre på enheten. Spara fastigheten på nytt.',
         kaytossa: (koko) => `Sparningarna tar cirka ${koko}.`,
         kuvaukset: (tasot) => tasot.join(', '),
+        valilehdet: 'Sparas',
+        kiinteisto: 'Fastighet',
+        alue: 'Område',
+        tallennetutLkm: (n) => `Sparade (${n})`,
+        alueOhje: 'Flytta kartan: rutan står still och kartan inom den sparas.',
+        koko: 'Storlek',
+        kokoNimi: (km) => `${km} × ${km} km`,
+        alueNimi: (km) => `Område ${km} × ${km} km`,
+        tallennaAlue: 'Spara området',
+        alueHuom: 'För ett område sparas kartan. Figurer och gränser sparas under Fastighet.',
         huom: 'En sparad fastighet öppnas här även utan nät. Grannfastigheternas gränser, naturobjekt och skogsbruksanmälningar kräver nät.'
     },
     en: {
@@ -79,7 +101,7 @@ export const TEKSTIT = {
         sulje: 'Close',
         kokeilu: 'Trial',
         eiTuettu: 'This device or browser does not support saving.',
-        avaaKiinteisto: 'Open a property to save its map and forest data on the device.',
+        avaaKiinteisto: 'Open a property to save its map and forest data on the device. To save just the map, use Area.',
         eiValinta: 'A stand selection cannot be saved. Open a property.',
         tasot: 'Map to save',
         tasoNimet: { peruskartta: 'Topographic map', taustakartta: 'Background map', ortokuva: 'Aerial photo' },
@@ -93,6 +115,7 @@ export const TEKSTIT = {
         keskeyta: 'Cancel',
         keskeytetty: 'Saving was cancelled.',
         valmis: 'The property has been saved on the device.',
+        alueValmis: 'The area has been saved on the device.',
         puuttuu: (n) => `${n} map tiles could not be downloaded. Update when the connection is better.`,
         eiTilaa: 'There is not enough space on the device.',
         epaonnistui: 'Saving failed.',
@@ -105,6 +128,16 @@ export const TEKSTIT = {
         tiedotPuuttuvat: 'The saved data is no longer on the device. Save the property again.',
         kaytossa: (koko) => `Saved copies take about ${koko}.`,
         kuvaukset: (tasot) => tasot.join(', '),
+        valilehdet: 'Save',
+        kiinteisto: 'Property',
+        alue: 'Area',
+        tallennetutLkm: (n) => `Saved (${n})`,
+        alueOhje: 'Move the map: the frame stays put and the map inside it is saved.',
+        koko: 'Size',
+        kokoNimi: (km) => `${km} × ${km} km`,
+        alueNimi: (km) => `Area ${km} × ${km} km`,
+        tallennaAlue: 'Save area',
+        alueHuom: 'An area saves the map. Stands and boundaries are saved under Property.',
         huom: 'A saved property opens from here even without a connection. Neighbouring boundaries, habitats and forest use declarations need a connection.'
     }
 };
@@ -113,16 +146,19 @@ const OHJE = {
     fi: {
         otsikko: 'Maastoon ilman verkkoa',
         html: `<p>Työkaluista <strong>Ilman verkkoa</strong>: avatun kiinteistön kartta, rajat ja kuviot tallennetaan laitteelle, jotta ne näkyvät metsässä ilman kenttää. Valitse tallennettavat kartat (ilmakuva vie selvästi eniten tilaa), ja kortti näyttää arvion koosta ennen latausta.</p>
+<p><strong>Alue</strong>-välilehdellä kartalle tulee valmiin kokoinen ruutu (1, 2 tai 3 km). Siirrä karttaa ruudun alla, ja ruudun alueen kartta tallennetaan, esimerkiksi tie metsään tai naapuritilat.</p>
 <p>Ilman verkkoa avaa kiinteistö kortin listasta. Oma sijainti, huomiot, Vie perille ja Mittaa toimivat tavalliseen tapaan. Tallennuksen voi päivittää ja poistaa kortista. Toiminto kuuluu hinta-arvion kertaostoon.</p>`
     },
     sv: {
         otsikko: 'Till terrängen utan nät',
         html: `<p>Under Verktyg finns <strong>Utan nät</strong>: kartan, gränserna och figurerna för den öppna fastigheten sparas på enheten så att de syns i skogen utan täckning. Välj vilka kartor som sparas (flygbilden tar klart mest utrymme), så visar kortet en uppskattning av storleken innan laddningen.</p>
+<p>Under <strong>Område</strong> visas en ruta i färdig storlek (1, 2 eller 3 km) på kartan. Flytta kartan under rutan så sparas kartan inom den, till exempel vägen till skogen eller grannfastigheterna.</p>
 <p>Utan nät öppnar du fastigheten från listan i kortet. Egen position, observationer, Visa vägen och Mät fungerar som vanligt. Sparningen kan uppdateras och tas bort i kortet. Funktionen ingår i engångsköpet för virkesaffärsuppskattningen.</p>`
     },
     en: {
         otsikko: 'Offline in the field',
         html: `<p>Under Tools, <strong>Offline</strong>: the map, boundaries and stands of the open property are saved on the device so they show in the forest without a signal. Choose which maps to save (the aerial photo takes by far the most space); the card shows an estimated size before downloading.</p>
+<p>Under <strong>Area</strong>, a fixed-size frame (1, 2 or 3 km) appears on the map. Move the map under the frame and the map inside it is saved, for example the road to the forest or neighbouring properties.</p>
 <p>Without a connection, open the property from the list in the card. Your location, notes, Guide me there and Measure work as usual. The saved copy can be updated and deleted in the card. The feature is part of the timber sale estimate purchase.</p>`
     }
 };

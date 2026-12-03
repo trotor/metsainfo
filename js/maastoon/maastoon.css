@@ -16,3 +16,12 @@
 .ma-rivi { display: flex; flex-direction: column; gap: 2px; }
 .ma-napit { display: flex; gap: 8px; flex-wrap: wrap; }
 .kortti-btn.ma-vaara { color: #b91c1c; border-color: #b91c1c; }
+.ma-valilehdet { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--jakala, #eef1ea); }
+.ma-tab { flex: 1; min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--kaarna); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ma-tab[aria-selected="true"] { background: #fff; color: var(--kuusikko); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.ma-tab:disabled { opacity: .45; cursor: default; }
+.ma-koot { display: flex; gap: 6px; }
+.ma-koko { flex: 1; min-height: 34px; border: 1px solid rgba(0, 0, 0, .18); border-radius: 8px; background: #fff; color: var(--kaarna); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ma-koko[aria-pressed="true"] { border-color: var(--kuusikko); background: var(--kuusikko); color: #fff; font-weight: 700; }
+/* Tallennettavan alueen ruutu kartan päällä (karttapaneelien yllä, ohjainten alla) */
+.ma-ruutu { position: absolute; z-index: 650; pointer-events: none; box-sizing: border-box; border: 3px dashed #1a3518; background: rgba(26, 53, 24, .06); box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); }

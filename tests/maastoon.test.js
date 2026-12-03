@@ -3,7 +3,8 @@ import '../js/vendor/index.js';
 import { crsEPSG3067 } from '../js/config.js';
 import {
     ruutuVali, valit, ruutuAvaimet, ylempi, kattaa, arvio, liianIso, poistettavat,
-    muotoileKoko, lataa, laajenna, TilaLoppui, onTilaVirhe, RAJAT, ZOOM_MIN, ZOOM_MAX
+    muotoileKoko, lataa, laajenna, TilaLoppui, onTilaVirhe, RAJAT, ZOOM_MIN, ZOOM_MAX,
+    nelio, sopivaZoom, ALUE_KOOT
 } from '../js/maastoon/logiikka.js';
 
 // Kuvitteellinen 1 km × 1 km alue
@@ -155,6 +156,32 @@ describe('maastoon: varasto', () => {
             expect(await varasto.tuettu()).toBe(true);
         } finally {
             if (alkup) globalThis.caches = alkup; else delete globalThis.caches;
+        }
+    });
+});
+
+describe('maastoon: alue', () => {
+    it('neliö keskipisteen ympärille', () => {
+        expect(nelio([430500, 6940500], 1000)).toEqual(B);
+    });
+
+    it('zoomtaso, jolla ruutu mahtuu näkyvään tilaan', () => {
+        // 2 km 390 px:iin (85 %): resoluutio ≥ 6,03 m/px → taso 10 (8 m/px)
+        expect(sopivaZoom(2000, 390)).toBe(10);
+        expect(sopivaZoom(1000, 390)).toBe(11);
+        // Ruutu mahtuu oikeasti valitulla tasolla
+        for (const sivu of ALUE_KOOT) {
+            const z = sopivaZoom(sivu, 390);
+            expect(sivu / (8192 / 2 ** z)).toBeLessThanOrEqual(390 * 0.85);
+        }
+        expect(sopivaZoom(10, 2000)).toBe(15);
+        expect(sopivaZoom(3000, 0)).toBe(ZOOM_MIN);
+    });
+
+    it('valmiit koot mahtuvat rajoihin kaikilla kartoilla erikseen ja peruskartta + ilmakuva yhdessä', () => {
+        for (const sivu of ALUE_KOOT) {
+            const b = [nelio([430500, 6940500], sivu)];
+            expect(liianIso(arvio(b, ['peruskartta', 'ortokuva']))).toBe(false);
         }
     });
 });

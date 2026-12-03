@@ -99,7 +99,7 @@ Hinta-arvion kertaostoon. Kun nämä julkaistaan, Mittaa ja Vienti tulevat verkk
 - **Mittaa kartalta** – matka, pinta-ala ja ympärysmitta napauttamalla kartalta tai kävellen omasta sijainnista (esim. ajouran pituus tai hakkuualan koko).
 - **Vie tiedostoksi** – kiinteistön rajat, kuviot tietoineen ja huomiot GeoJSON-, KML- tai GPX-tiedostona esimerkiksi QGIS:iin, Google Earthiin, GPS-laitteeseen tai metsäurakoitsijalle.
 - **Hiili puustossa** – kiinteistön, valinnan ja kuvion puuston hiilivarasto ja vuotuinen hiilen sidonta (t CO₂). Laskenta perustuu Luonnonvarakeskuksen valtakunnan metsien inventoinnin (VMI13) biomassatilastoihin ja Suomen kasvihuonekaasuinventaarion muuntokertoimiin. [Miten hiili lasketaan →](docs/hiililaskenta.md)
-- **Maastoon ilman verkkoa** – avatun kiinteistön kartta (peruskartta, taustakartta ja/tai ilmakuva), rajat ja kuviot tallennetaan laitteelle, jotta ne näkyvät metsässä ilman kenttää. Kortti näyttää arvion koosta ennen latausta.
+- **Maastoon ilman verkkoa** – avatun kiinteistön kartta (peruskartta, taustakartta ja/tai ilmakuva), rajat ja kuviot tallennetaan laitteelle, jotta ne näkyvät metsässä ilman kenttää. Kortti näyttää arvion koosta ennen latausta. Alue-välilehdellä kartan keskelle tulee valmiin kokoinen ruutu (1, 2 tai 3 km), jonka alla olevan kartan voi tallentaa siirtämällä karttaa, esimerkiksi tien metsään tai naapuritilat.
 
 ---
 
