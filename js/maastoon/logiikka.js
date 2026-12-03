@@ -14,6 +14,10 @@ export const RAJAT = { ruudut: 3000, tavut: 150e6 };
 /** Mitattu keskikoko (tavua) ruutua kohden, Kapsi 3.12.2026. */
 export const RUUTU_KOKO = { peruskartta: 20000, taustakartta: 7000, ortokuva: 150000 };
 export const TASOT = ['peruskartta', 'taustakartta', 'ortokuva'];
+/** Alueen valmiit koot (neliön sivu metreinä). */
+export const ALUE_KOOT = [1000, 2000, 3000];
+/** Kartan tarkin zoomtaso (js/app.js maxZoom). */
+const KARTTA_ZOOM_MAX = 15;
 
 export const resoluutio = (z) => 8192 / 2 ** z;
 
@@ -22,6 +26,19 @@ const sivu = (z) => RUUTU_PX * resoluutio(z);
 
 export function laajenna(b, m = REUNUS_M) {
     return { minX: b.minX - m, minY: b.minY - m, maxX: b.maxX + m, maxY: b.maxY + m };
+}
+
+/** Neliö, jonka keskipiste on [x, y] (EPSG:3067) ja sivu metreinä. */
+export function nelio([x, y], sivuM) {
+    const h = sivuM / 2;
+    return { minX: x - h, minY: y - h, maxX: x + h, maxY: y + h };
+}
+
+/** Tarkin zoomtaso, jolla sivuM-neliö mahtuu px-levyiseen tilaan (osuus jättää reunat). */
+export function sopivaZoom(sivuM, px, osuus = 0.85) {
+    if (!(px > 0)) return ZOOM_MIN;
+    const z = Math.floor(Math.log2((8192 * px * osuus) / sivuM));
+    return Math.max(ZOOM_MIN, Math.min(KARTTA_ZOOM_MAX, z));
 }
 
 /** Rajauslaatikon (EPSG:3067) ruudut tasolla z: { z, x0, x1, y0, y1 } (rajat mukaan lukien). */

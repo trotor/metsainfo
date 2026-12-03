@@ -1,6 +1,8 @@
 /**
  * Maastoon ilman verkkoa (kokeilu, #44): avatun kiinteistön karttaruudut,
- * rajat ja kuviot laitteelle, jotta ne näkyvät metsässä ilman kenttää.
+ * rajat ja kuviot laitteelle, jotta ne näkyvät metsässä ilman kenttää. Alue-
+ * välilehdellä valmiin kokoinen ruutu pysyy näkyvän kartan keskellä ja sen alla
+ * olevan kartan ruudut tallennetaan (ilman kuvioita).
  * Hinta-arvion kertaostossa (js/features.js 'maastoon'); jo tallennetut voi
  * avata ja poistaa myös lukittuna. Vain kokeilubuildissa (VITE_KOKEILU=1).
  * Suunnitelma: docs/plans/2026-12-03-maastoon-ilman-verkkoa-design.md
@@ -23,8 +25,10 @@ import { createCard, cardHeader } from '../ui/kortti.js';
 import { registerTool } from '../ui/tyokalut.js';
 import { addHelpSection } from '../ui/ohje-osiot.js';
 import { showPaywall } from '../ui/estimate.js';
+import { mapFitOptions } from '../ui/panel.js';
+import { isMobileLayout, topInset } from '../ui/layout.js';
 import {
-    TASOT, RUUTU_PX, laajenna, valit, ruutuAvaimet, avaimesta, ruutuUrl, ylempi, kattaa,
+    TASOT, RUUTU_PX, ALUE_KOOT, nelio, sopivaZoom, laajenna, valit, ruutuAvaimet, avaimesta, ruutuUrl, ylempi, kattaa,
     arvio, liianIso, poistettavat, muotoileKoko, lataa, TilaLoppui, onTilaVirhe
 } from './logiikka.js';
 import * as varasto from './varasto.js';
@@ -35,6 +39,7 @@ const ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const locked = () => !isUnlocked('maastoon');
 const pvm = (t) => new Date(t).toLocaleDateString(locale());
+const RAJA_TYYLI = { interactive: false, color: '#1a3518', weight: 2, dashArray: '8 6', fill: false };
 
 /** Tarkempi taso ylemmän tason ruudusta: osa suurennetaan koko ruuduksi. */
 async function koosta(blob, osa) {
@@ -55,7 +60,11 @@ async function koosta(blob, osa) {
 export function startMaastoon() {
     addHelpSection({ id: 'maastoon', title: T.ohjeOsio.otsikko, html: T.ohjeOsio.html, kokeilu: true });
 
-    const ui = { ctx: null, tasot: null, lataus: null, poistettava: null, viesti: null, tuettu: null };
+    const ui = {
+        ctx: null, tasot: null, lataus: null, poistettava: null, viesti: null, tuettu: null,
+        // tila: 'kiinteisto' | 'alue' | 'tallennetut'; koko: alueen sivu metreinä
+        tila: null, koko: ALUE_KOOT[1], ruutu: null, naytetty: null, kuuntelee: false
+    };
     const pohjat = Object.fromEntries(TASOT.map(t => [t, CONFIG.layers[t]]));
 
     varasto.tuettu().then(ok => {
@@ -90,7 +99,91 @@ export function startMaastoon() {
         if (!c?.parcel || c.parcel.properties?.valinta || !c.reference) return null;
         const parcels = c.parcel.parts || [c.parcel];
         const laatikot = parcels.filter(p => p.geometry).map(p => laajenna(getGeometryBounds3067(p.geometry)));
-        return { id: c.reference, nimi: c.label || c.reference, parcels, features: c.features || [], laatikot };
+        return { id: c.reference, nimi: c.label || c.reference, tiedot: { parcels, features: c.features || [] }, laatikot };
+    }
+
+    /* ---------- Alueen ruutu kartalla ---------- */
+
+    const crs = () => state.map.options.crs;
+
+    /** Kartan osa, jota kortti (ja mobiilissa hakupalkki) ei peitä, säiliön pikseleinä. */
+    function vapaaAlue() {
+        const mr = state.map.getContainer().getBoundingClientRect();
+        let r = { left: 0, top: isMobileLayout() ? Math.max(0, topInset() - mr.top) : 0, right: mr.width, bottom: mr.height };
+        if (card.isOpen) {
+            const k = card.el.getBoundingClientRect();
+            const ylla = { ...r, bottom: Math.max(r.top, Math.min(r.bottom, k.top - mr.top)) };
+            const vasen = { ...r, right: Math.max(r.left, Math.min(r.right, k.left - mr.left)) };
+            const ala = (a) => (a.right - a.left) * (a.bottom - a.top);
+            r = ala(vasen) > ala(ylla) ? vasen : ylla;
+        }
+        return r;
+    }
+    const keski = (r) => L.point((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+
+    /** Ruudun alue nyt (EPSG:3067). */
+    function alueNyt() {
+        const p = crs().project(state.map.containerPointToLatLng(keski(vapaaAlue())));
+        return nelio([p.x, p.y], ui.koko);
+    }
+
+    const kulmat = (b) => [[b.minX, b.minY], [b.maxX, b.minY], [b.maxX, b.maxY], [b.minX, b.maxY]]
+        .map(([x, y]) => crs().unproject(L.point(x, y)));
+
+    /**
+     * Ruutu kartan päällä omana elementtinään (Leafletin viiva leikkautuisi
+     * raahatessa): pysyy vapaan alueen keskellä, latauksen ajan ladattavan
+     * alueen kohdalla.
+     */
+    function piirraRuutu() {
+        if (!state.map || !card.isOpen || ui.tila !== 'alue' || ui.tuettu === false) {
+            ui.ruutu?.remove();
+            ui.ruutu = null;
+            return;
+        }
+        if (!ui.ruutu) {
+            ui.ruutu = document.createElement('div');
+            ui.ruutu.className = 'ma-ruutu';
+            ui.ruutu.setAttribute('aria-hidden', 'true');
+            state.map.getContainer().appendChild(ui.ruutu);
+        }
+        let x, y, w, h;
+        const kiintea = ui.lataus?.kohde.alue && ui.lataus.kohde.laatikot[0];
+        if (kiintea) {
+            const [a, , c] = kulmat(kiintea).map(ll => state.map.latLngToContainerPoint(ll));
+            x = Math.min(a.x, c.x); y = Math.min(a.y, c.y); w = Math.abs(c.x - a.x); h = Math.abs(c.y - a.y);
+        } else {
+            const k = keski(vapaaAlue());
+            w = h = ui.koko * crs().scale(state.map.getZoom());
+            x = k.x - w / 2; y = k.y - h / 2;
+        }
+        Object.assign(ui.ruutu.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    }
+
+    /** Zoomaa niin, että ruutu mahtuu näkyviin; keskipiste (EPSG:3067 [x, y]) ruudun keskelle. */
+    function sovitaAlue(keskipiste = null) {
+        const map = state.map;
+        if (!map) return;
+        const r = vapaaAlue();
+        const z = sopivaZoom(ui.koko, Math.min(r.right - r.left, r.bottom - r.top));
+        const b = keski(r);
+        const p = keskipiste ? crs().unproject(L.point(keskipiste[0], keskipiste[1])) : map.containerPointToLatLng(b);
+        const c = map.getSize().divideBy(2);
+        map.setView(map.unproject(map.project(p, z).add(c.subtract(b)), z), z, { animate: false });
+        piirraRuutu();
+    }
+
+    function alueKohde() {
+        const km = ui.koko / 1000;
+        return { id: `alue-${Date.now()}`, nimi: T.alueNimi(km), tiedot: null, laatikot: [alueNyt()], alue: true };
+    }
+
+    /** Avatun tallennetun alueen raja kartalla, kunnes kortti avataan uudelleen. */
+    function naytaAlue(a) {
+        close();
+        ui.naytetty?.remove();
+        ui.naytetty = L.polygon(kulmat(a.osat[0]), RAJA_TYYLI).addTo(state.map);
+        state.map.fitBounds(ui.naytetty.getBounds(), mapFitOptions());
     }
 
     /** Oletuksena kartalla näkyvä pohjakartta. */
@@ -107,21 +200,45 @@ export function startMaastoon() {
         if (locked() && !varasto.alueet().length) { showPaywall(); return; }
         ui.tasot ??= oletusTasot();
         ui.viesti = null;
+        ui.naytetty?.remove();
+        ui.naytetty = null;
+        if (!ui.lataus) ui.tila = locked() ? 'tallennetut' : kohde() ? 'kiinteisto' : 'alue';
+        if (!ui.kuuntelee && state.map) {
+            ui.kuuntelee = true;
+            state.map.on('move zoom zoomend moveend resize', () => { if (ui.ruutu) piirraRuutu(); });
+        }
         card.open();
         render();
+        if (ui.tila === 'alue' && !ui.lataus) sovitaAlue();
     }
 
     function close() {
         ui.poistettava = null;
         card.close();
+        piirraRuutu();
         sync();
+    }
+
+    function vaihdaTila(tila) {
+        if (ui.lataus || tila === ui.tila) return;
+        ui.tila = tila;
+        ui.viesti = null;
+        ui.poistettava = null;
+        render();
+        if (tila === 'alue') {
+            const k = kohde();
+            const b = k && k.laatikot.length ? k.laatikot.reduce((a, x) => ({
+                minX: Math.min(a.minX, x.minX), minY: Math.min(a.minY, x.minY), maxX: Math.max(a.maxX, x.maxX), maxY: Math.max(a.maxY, x.maxY)
+            })) : null;
+            sovitaAlue(b ? [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2] : null);
+        }
     }
 
     /* ---------- Tallennus ---------- */
 
-    async function tallenna() {
+    /** k: { id, nimi, laatikot, tiedot ({ parcels, features } tai null), alue? } */
+    async function tallenna(k) {
         if (locked()) { showPaywall(); return; }
-        const k = kohde();
         if (!k || ui.lataus || !ui.tasot.length || !ui.tuettu) return;
         const tasot = [...ui.tasot];
         const a = arvio(k.laatikot, tasot);
@@ -133,7 +250,7 @@ export function startMaastoon() {
         const avaimet = ruutuAvaimet(valit(k.laatikot)).map(avaimesta);
         const urls = tasot.flatMap(t => avaimet.map(c => ruutuUrl(CONFIG.layers[t], c)));
         const ohjain = new AbortController();
-        ui.lataus = { valmiit: 0, yhteensa: urls.length, ohjain };
+        ui.lataus = { valmiit: 0, yhteensa: urls.length, ohjain, kohde: k };
         ui.viesti = null;
         render();
         let valmis = false;
@@ -147,10 +264,10 @@ export function startMaastoon() {
                 }
             });
             if (tulos.keskeytetty) { ui.viesti = T.keskeytetty; return; }
-            await varasto.tallennaTiedot(k.id, { parcels: k.parcels, features: k.features });
+            if (k.tiedot) await varasto.tallennaTiedot(k.id, k.tiedot);
             const vanha = varasto.alueet().find(x => x.id === k.id);
             varasto.lisaaAlue({
-                id: k.id, nimi: k.nimi, tallennettu: Date.now(), osat: k.laatikot,
+                id: k.id, nimi: k.nimi, tallennettu: Date.now(), osat: k.laatikot, ...(k.alue ? { alue: true } : {}),
                 // Päivitys ei pudota aiemmin tallennettua tasoa: sen ruudut ovat yhä laitteella
                 tasot: [...new Set([...(vanha?.tasot || []), ...tasot])],
                 ruutuja: urls.length, puuttuu: tulos.puuttuu,
@@ -158,7 +275,7 @@ export function startMaastoon() {
                 tavut: tulos.tavut + (vanha?.tasot.length ? Math.round((vanha.tavut || 0) * vanha.tasot.filter(t => !tasot.includes(t)).length / vanha.tasot.length) : 0)
             });
             valmis = true;
-            ui.viesti = tulos.puuttuu ? T.puuttuu(tulos.puuttuu) : T.valmis;
+            ui.viesti = tulos.puuttuu ? T.puuttuu(tulos.puuttuu) : k.alue ? T.alueValmis : T.valmis;
             state.map?.eachLayer(l => { if (l.options?.ruutuAvain) l.redraw(); });
         } catch (error) {
             console.error('Maastoon tallennus epäonnistui:', error);
@@ -177,6 +294,8 @@ export function startMaastoon() {
     }
 
     async function avaa(id) {
+        const alue = varasto.alueet().find(a => a.id === id);
+        if (alue?.alue) { naytaAlue(alue); return; }
         let tiedot = null;
         try { tiedot = await varasto.tiedot(id); } catch { /* ei välimuistia */ }
         if (!tiedot?.parcels?.length) {
@@ -208,30 +327,56 @@ export function startMaastoon() {
 
     /* ---------- Kortti ---------- */
 
-    function tallennusHtml() {
-        if (ui.tuettu === false) return `<p class="ma-teksti">${esc(T.eiTuettu)}</p>`;
+    function valilehdetHtml() {
+        const n = varasto.alueet().length;
+        const tab = (tila, nimi) => `<button type="button" role="tab" class="ma-tab" data-ma="tila" data-tila="${tila}" aria-selected="${ui.tila === tila}"${ui.lataus && ui.tila !== tila ? ' disabled' : ''}>${esc(nimi)}</button>`;
+        return `<div class="ma-valilehdet" role="tablist" aria-label="${esc(T.valilehdet)}">
+            ${tab('kiinteisto', T.kiinteisto)}${tab('alue', T.alue)}${tab('tallennetut', T.tallennetutLkm(n))}</div>`;
+    }
+
+    function edistysHtml() {
+        const { valmiit, yhteensa, kohde: k } = ui.lataus;
+        return `<p class="ma-kohde">${esc(k.nimi)}</p>
+            <p class="ma-teksti" data-ma-edistys>${esc(T.ladataan(valmiit, yhteensa))}</p>
+            <progress class="ma-palkki" max="${yhteensa}" value="${valmiit}"></progress>
+            <button type="button" class="kortti-btn" data-ma="keskeyta">${esc(T.keskeyta)}</button>`;
+    }
+
+    /** Karttavalinnat, arvio ja tallennusnappi laatikoille. */
+    function tasotHtml(laatikot, nappi, toiminto) {
+        const loc = locale();
+        const a = arvio(laatikot, ui.tasot);
+        const iso = liianIso(a);
+        const rivit = TASOT.map(t => `<label><input type="checkbox" name="taso" value="${t}"${ui.tasot.includes(t) ? ' checked' : ''}> ${esc(T.tasoNimet[t])}
+            <span class="ma-pieni">${esc(muotoileKoko(arvio(laatikot, [t]).tavut, loc))}</span></label>`).join('');
+        const huomio = !ui.tasot.length ? T.valitseTaso : iso ? T.liianIso : T.arvio(a.yhteensa, muotoileKoko(a.tavut, loc));
+        return `<fieldset class="ma-tasot"><legend>${esc(T.tasot)}</legend>${rivit}</fieldset>
+            <p class="${iso || !ui.tasot.length ? 'ma-varoitus' : 'ma-pieni'}">${esc(huomio)}</p>
+            <button type="button" class="kortti-btn kortti-primary" data-ma="${toiminto}"${iso || !ui.tasot.length ? ' disabled' : ''}>${esc(nappi)}</button>`;
+    }
+
+    function kiinteistoHtml() {
         if (ui.ctx?.parcel?.properties?.valinta) return `<p class="ma-teksti">${esc(T.eiValinta)}</p>`;
         const k = kohde();
         if (!k) return `<p class="ma-teksti">${esc(T.avaaKiinteisto)}</p>`;
-        if (ui.lataus) {
-            const { valmiit, yhteensa } = ui.lataus;
-            return `<p class="ma-kohde">${esc(k.nimi)}</p>
-                <p class="ma-teksti" data-ma-edistys>${esc(T.ladataan(valmiit, yhteensa))}</p>
-                <progress class="ma-palkki" max="${yhteensa}" value="${valmiit}"></progress>
-                <button type="button" class="kortti-btn" data-ma="keskeyta">${esc(T.keskeyta)}</button>`;
-        }
-        const loc = locale();
         const vanha = varasto.alueet().find(a => a.id === k.id);
-        const a = arvio(k.laatikot, ui.tasot);
-        const iso = liianIso(a);
-        const rivit = TASOT.map(t => `<label><input type="checkbox" name="taso" value="${t}"${ui.tasot.includes(t) ? ' checked' : ''}> ${esc(T.tasoNimet[t])}
-            <span class="ma-pieni">${esc(muotoileKoko(arvio(k.laatikot, [t]).tavut, loc))}</span></label>`).join('');
-        const huomio = !ui.tasot.length ? T.valitseTaso : iso ? T.liianIso : T.arvio(a.yhteensa, muotoileKoko(a.tavut, loc));
         return `<p class="ma-kohde">${esc(k.nimi)}</p>
             ${vanha ? `<p class="ma-pieni">${esc(T.tallennettu(pvm(vanha.tallennettu)))}</p>` : ''}
-            <fieldset class="ma-tasot"><legend>${esc(T.tasot)}</legend>${rivit}</fieldset>
-            <p class="${iso || !ui.tasot.length ? 'ma-varoitus' : 'ma-pieni'}">${esc(huomio)}</p>
-            <button type="button" class="kortti-btn kortti-primary" data-ma="tallenna"${iso || !ui.tasot.length ? ' disabled' : ''}>${esc(vanha ? T.paivita : T.tallenna)}</button>`;
+            ${tasotHtml(k.laatikot, vanha ? T.paivita : T.tallenna, 'tallenna')}`;
+    }
+
+    function alueHtml() {
+        const koot = ALUE_KOOT.map(m => `<button type="button" class="ma-koko" data-ma="koko" data-koko="${m}" aria-pressed="${ui.koko === m}">${esc(T.kokoNimi(m / 1000))}</button>`).join('');
+        const laatikko = state.map ? alueNyt() : nelio([0, 0], ui.koko);
+        return `<p class="ma-teksti">${esc(T.alueOhje)}</p>
+            <div class="ma-koot" role="group" aria-label="${esc(T.koko)}">${koot}</div>
+            ${tasotHtml([laatikko], T.tallennaAlue, 'tallennaAlue')}
+            <p class="ma-pieni">${esc(T.alueHuom)}</p>`;
+    }
+
+    function tallennusHtml() {
+        if (ui.lataus) return edistysHtml();
+        return ui.tila === 'alue' ? alueHtml() : kiinteistoHtml();
     }
 
     function listaHtml() {
@@ -253,13 +398,17 @@ export function startMaastoon() {
     function render() {
         sync();
         if (!card.isOpen) return;
+        const tuettu = ui.tuettu !== false;
+        const lista = ui.tila === 'tallennetut';
         card.el.innerHTML = `${cardHeader({ title: T.otsikko, badge: kokeiluMerkki('maastoon', T.kokeilu), closeLabel: T.sulje })}
             <div class="ma-body">
-                ${tallennusHtml()}
+                ${tuettu ? valilehdetHtml() : ''}
+                ${!tuettu ? `<p class="ma-teksti">${esc(T.eiTuettu)}</p>` : lista ? '' : tallennusHtml()}
                 ${ui.viesti ? `<p class="ma-viesti" role="status">${esc(ui.viesti)}</p>` : ''}
-                ${ui.tuettu !== false ? `<h3 class="ma-otsikko">${esc(T.tallennetut)}</h3>${listaHtml()}` : ''}
-                <p class="ma-pieni">${esc(T.huom)}</p>
+                ${tuettu && lista ? `<h3 class="ma-otsikko">${esc(T.tallennetut)}</h3>${listaHtml()}` : ''}
+                ${lista || !tuettu ? `<p class="ma-pieni">${esc(T.huom)}</p>` : ''}
             </div>`;
+        piirraRuutu();
     }
 
     /** Edistyminen ilman koko kortin uudelleenpiirtoa (napit eivät välky). */
@@ -278,7 +427,15 @@ export function startMaastoon() {
         if (!btn) return;
         const id = btn.dataset.id;
         const action = btn.dataset.ma;
-        if (action === 'tallenna') tallenna();
+        if (action === 'tallenna') tallenna(kohde());
+        else if (action === 'tallennaAlue') tallenna(alueKohde());
+        else if (action === 'tila') vaihdaTila(btn.dataset.tila);
+        else if (action === 'koko') {
+            ui.koko = Number(btn.dataset.koko);
+            ui.viesti = null;
+            render();
+            sovitaAlue();
+        }
         else if (action === 'keskeyta') ui.lataus?.ohjain.abort();
         else if (action === 'avaa') avaa(id);
         else if (action === 'poista') {
