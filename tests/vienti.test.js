@@ -56,6 +56,7 @@ describe('vienti', () => {
         expect(tiedostonimi({ reference: '999-1-1-1' }, 'kml')).toBe('metsainfo-999-1-1-1.kml');
         expect(tiedostonimi({ valinta: true }, 'gpx')).toBe('metsainfo-valinta.gpx');
         expect(tiedostonimi({}, 'geojson')).toBe('metsainfo-huomiot.geojson');
+        expect(tiedostonimi({ reference: 'Esimerkkimetsä 2/3' }, 'kml')).toBe('metsainfo-Esimerkkimetsä-23.kml');
     });
     it('kuvion tiedot ilman arvoja ja XML-eskapointi', () => {
         expect(kuvionTiedot({}, 4)).toMatchObject({ kuvio: 5, pinta_ala_ha: null, paapuulaji: null, mittauspaiva: null });

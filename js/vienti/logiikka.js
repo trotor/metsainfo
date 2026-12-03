@@ -157,7 +157,9 @@ export const MUODOT = {
 
 /** metsainfo-<tunnus>.<ext>; valinta → metsainfo-valinta, ei kumpaakaan → metsainfo-huomiot. */
 export function tiedostonimi({ reference = null, valinta = false } = {}, muoto = 'geojson') {
-    const base = valinta ? 'valinta' : reference ? String(reference).replace(/[^0-9A-Za-z-]/g, '') : 'huomiot';
+    const base = valinta ? 'valinta' : reference
+        ? String(reference).trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}-]/gu, '')
+        : 'huomiot';
     return `metsainfo-${base || 'vienti'}.${MUODOT[muoto].ext}`;
 }
 

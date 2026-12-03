@@ -96,7 +96,7 @@ export function startPerille() {
             }, LOCATE_TIMEOUT_MS);
             offPos = onPositionChange((pos) => {
                 if (!pos) return; // paikannus lopetettiin: viimeisin sijainti jää
-                if (isStale(pos.timestamp, Date.now()) && ui.status !== 'ok') return;
+                // Vanhakin sijainti kelpaa (paikallaan oleva laite ei päivitä); kortti kertoo iän
                 ui.pos = pos;
                 ui.status = 'ok';
                 clearTimeout(locateTimer);
@@ -230,7 +230,8 @@ export function startPerille() {
             el.querySelector('[data-pe-suunta]').textContent = `${T.suunnat[ilmansuunta(g.d)]} · ${Math.round(g.d)}°`;
         }
         const acc = ui.pos.accuracy ? T.tarkkuus(Math.round(ui.pos.accuracy)) : '';
-        el.querySelector('[data-pe-tila]').textContent = [acc, ui.heading == null ? T.pohjoinenYlhaalla : T.kompassilla].filter(Boolean).join(' · ');
+        const vanha = isStale(ui.pos.timestamp, Date.now()) ? T.vanhaSijainti : '';
+        el.querySelector('[data-pe-tila]').textContent = [vanha, acc, ui.heading == null ? T.pohjoinenYlhaalla : T.kompassilla].filter(Boolean).join(' · ');
         updateArrow();
     }
 

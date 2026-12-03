@@ -21,6 +21,7 @@ export const TEKSTIT = {
         pohjoinenYlhaalla: 'Nuoli pohjoinen ylhäällä (kompassi ei käytössä)',
         kompassilla: 'Nuoli osoittaa kompassin mukaan',
         tarkkuus: (m) => `Sijainnin tarkkuus ±${m} m`,
+        vanhaSijainti: 'Odotetaan tuoretta sijaintia',
         huom: 'Suunta on suuntaa-antava. Luotettavin opas on, että matka lyhenee.'
     },
     sv: {
@@ -42,6 +43,7 @@ export const TEKSTIT = {
         pohjoinenYlhaalla: 'Pilen med norr uppåt (kompassen används inte)',
         kompassilla: 'Pilen visar enligt kompassen',
         tarkkuus: (m) => `Positionens noggrannhet ±${m} m`,
+        vanhaSijainti: 'Väntar på en färsk position',
         huom: 'Riktningen är ungefärlig. Den säkraste vägvisaren är att avståndet minskar.'
     },
     en: {
@@ -63,6 +65,7 @@ export const TEKSTIT = {
         pohjoinenYlhaalla: 'Arrow with north up (compass not in use)',
         kompassilla: 'The arrow follows the compass',
         tarkkuus: (m) => `Location accuracy ±${m} m`,
+        vanhaSijainti: 'Waiting for a fresh location',
         huom: 'The direction is approximate. The most reliable guide is the distance getting shorter.'
     }
 };
