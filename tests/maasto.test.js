@@ -296,6 +296,26 @@ describe('toimintojen avaus (features.js)', () => {
         }
         expect(isUnlocked('tuntematon', store(true, true))).toBe(false);
     });
+    it('maastotyökalut (#40–#43) kertaostossa; Mittaa ja Vienti verkossa maksuttomia', async () => {
+        const { isUnlocked } = await import('../js/features.js');
+        const app = { native: true }, web = { native: false };
+        for (const id of ['perille', 'mittaus', 'vienti', 'hiili']) {
+            expect(isUnlocked(id, store(true, false), app)).toBe(false);
+            expect(isUnlocked(id, store(true, true), app)).toBe(true);
+        }
+        expect(isUnlocked('mittaus', store(false, false), web)).toBe(true);
+        expect(isUnlocked('vienti', store(false, false), web)).toBe(true);
+        // Sovelluksessa verkossaMaksuton ei vaikuta: Mittaa käyttäytyy kuten Vie perille
+        expect(isUnlocked('mittaus', store(false, false), app)).toBe(isUnlocked('perille', store(false, false), app));
+    });
+    it('ostonäkymän lista: kokeilussa oleva toiminto vain kokeilubuildissa', async () => {
+        const { etuToiminnot } = await import('../js/ui/estimate.js');
+        const kauppa = etuToiminnot(false).map(([id]) => id);
+        const kokeilu = etuToiminnot(true).map(([id]) => id);
+        expect(kauppa).toContain('arvovari');
+        expect(kauppa).not.toContain('hiili');
+        expect(kokeilu).toEqual(expect.arrayContaining(['arvovari', 'perille', 'mittaus', 'vienti', 'hiili']));
+    });
     it('maksuton lisätoiminto merkitään myöhemmin ehkä maksulliseksi', async () => {
         const { myohemminMaksullinen } = await import('../js/features.js');
         for (const id of ['maastotila', 'lahihaku', 'huomiot', 'saavutettavuus']) {

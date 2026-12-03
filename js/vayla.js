@@ -53,5 +53,10 @@ export const VIESTIT = {
     avaaEsittely: 'esittely:avaa',
     // Sovellus → lisäosat: kuvion ponnahdus avattu työpöydällä { feature, index, el, paivita };
     // lisäosa voi lisätä el:iin rivin ja kutsua paivita() (ponnahduksen koko)
-    kuvioPopup: 'sovellus:kuvio-popup'
+    kuvioPopup: 'sovellus:kuvio-popup',
+    // Lisäosat → Vie perille: opasta kohteeseen { point: [x, y] (EPSG:3067), nimi }
+    viePerille: 'perille:kohde',
+    // Vienti → huomiot: kerää vietävät huomiot { reference | null, alueet: [geometry] | null, lisaa(items) };
+    // items: [{ point, title, type, text, created }]
+    vientiHuomiot: 'vienti:huomiot'
 };

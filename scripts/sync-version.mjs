@@ -54,7 +54,7 @@ export function applyAndroidVersion(gradle, { name, code }) {
 
 // Kunkin kokeilutoiminnon tunnusluokka (js/maasto/, js/lahihaku/, js/suosikit/, js/korkeusmalli/, js/asetukset/, js/saavutettavuus/, js/valinta/, js/rajoitteet/, js/retkeily/, js/arvovari/)
 // 4.1.0: muut kokeilut julkaistu, kokeilussa vain asetukset ja kielivalinta
-export const KOKEILU_MARKERS = ['asetukset-kortti'];
+export const KOKEILU_MARKERS = ['asetukset-kortti', 'perille-kortti', 'mittaus-kortti', 'vienti-kortti', 'hiili-laatikko'];
 
 /** version.js:n kokeilu-kenttä (TestFlight-kokeilun näkyvä versio). */
 export function parseKokeiluVersion(source) {
