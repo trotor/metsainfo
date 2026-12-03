@@ -299,7 +299,7 @@ describe('toimintojen avaus (features.js)', () => {
     it('maastotyökalut (#40–#43) kertaostossa; Mittaa ja Vienti verkossa maksuttomia', async () => {
         const { isUnlocked } = await import('../js/features.js');
         const app = { native: true }, web = { native: false };
-        for (const id of ['perille', 'mittaus', 'vienti', 'hiili']) {
+        for (const id of ['perille', 'mittaus', 'vienti', 'hiili', 'maastoon']) {
             expect(isUnlocked(id, store(true, false), app)).toBe(false);
             expect(isUnlocked(id, store(true, true), app)).toBe(true);
         }
@@ -314,7 +314,8 @@ describe('toimintojen avaus (features.js)', () => {
         const kokeilu = etuToiminnot(true).map(([id]) => id);
         expect(kauppa).toContain('arvovari');
         expect(kauppa).not.toContain('hiili');
-        expect(kokeilu).toEqual(expect.arrayContaining(['arvovari', 'perille', 'mittaus', 'vienti', 'hiili']));
+        expect(kauppa).not.toContain('maastoon');
+        expect(kokeilu).toEqual(expect.arrayContaining(['arvovari', 'perille', 'mittaus', 'vienti', 'hiili', 'maastoon']));
     });
     it('maksuton lisätoiminto merkitään myöhemmin ehkä maksulliseksi', async () => {
         const { myohemminMaksullinen } = await import('../js/features.js');

@@ -49,7 +49,7 @@ export function estimateEnabled() {
 // Ostonäkymän listaan vain kertaostoon kuuluvat toiminnot (js/features.js product);
 // maksuttomat (myöhemmin ehkä maksulliset) eivät ole listalla
 const ETU_TOIMINNOT = [['maastotila', 'etuMaasto'], ['lahihaku', 'etuLahihaku'], ['arvovari', 'etuArvovari'], ['huomiot', 'etuHuomiot'], ['saavutettavuus', 'etuSaavutettavuus'],
-    ['perille', 'etuPerille'], ['mittaus', 'etuMittaus'], ['vienti', 'etuVienti'], ['hiili', 'etuHiili']];
+    ['perille', 'etuPerille'], ['mittaus', 'etuMittaus'], ['vienti', 'etuVienti'], ['hiili', 'etuHiili'], ['maastoon', 'etuMaastoon']];
 const KOKEILUBUILD = import.meta.env?.VITE_KOKEILU === '1';
 /** Listalle kertaoston toiminnot; kokeilussa oleva vain kokeilubuildissa (muualla koodia ei ole). */
 export const etuToiminnot = (kokeilubuild = KOKEILUBUILD) =>
