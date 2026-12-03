@@ -37,6 +37,7 @@ import { KUVAUSTILA, loadEsimerkkimetsa, createKuvitteellinenKartta, startKuvaus
 import { coordsEPSG3067ToLatLng, getGeometryBounds3067, normalizeParcelId, formatCadastralReference } from './utils.js';
 import { featureStyle, cadastralStyle, selectedParcelStyle, highlightedStandStyle, habitatStyle, mkiStyle } from './styles.js';
 import { fetchForestDataByBounds, fetchParcelsByReference, filterFeaturesByParcels, fetchForestUseDeclarations, fetchParcelContaining } from './data.js';
+import { createTileLayer } from './karttaruudut.js';
 import { onEachFeature, onEachHabitat, onEachMkiFeature, onEachParcel, addParcelLabel, showSummary, updateLegend, setColorMode, setMkiColorMode, updateMkiLegend, copyParcelLink, downloadCSV, toggleHelp, initPanel, openPanelForSelection, revealSelection, setPeekMessage, mapFitOptions, initLocation, refreshHereRow } from './ui/index.js';
 import { applyPageTexts } from './ui/sivu.js';
 
@@ -80,13 +81,14 @@ function init() {
         .catch(() => showToast(UI.sovellus.hakuEpaonnistui)));
     on(VIESTIT.valintatila, ({ paalla }) => { valintatila = Boolean(paalla); });
     on(VIESTIT.naytaValinta, ({ features, parcel }) => showSelection(features, parcel));
+    on(VIESTIT.avaaTallennettu, ({ parcels, features }) => openSaved(parcels, features));
     // Läpinäkyvyyssäädin (js/lapinakyvyys/): kuviotason täyttö uudelleen
     on(VIESTIT.peittavyys, () => state.forestLayer?.eachLayer(l => { if (l.feature) l.setStyle(featureStyle(l.feature)); }));
     // Kokeilut vain kokeilubuildissa (TestFlight, kehitys): tavallinen build
     // karsii haaran ja dynaamisen importin pois kokonaan
     const kokeilut = import.meta.env?.VITE_KOKEILU === '1'
         ? Promise.all([import('./asetukset/index.js'), import('./perille/index.js'), import('./mittaus/index.js'),
-            import('./vienti/index.js'), import('./hiili/index.js')])
+            import('./vienti/index.js'), import('./hiili/index.js'), import('./maastoon/index.js')])
         : Promise.resolve([]);
     Promise.all([
         import('./maasto/index.js'), import('./lahihaku/index.js'), import('./suosikit/index.js'),
@@ -94,7 +96,7 @@ function init() {
         import('./valinta/index.js'), import('./rajoitteet/index.js'), import('./retkeily/index.js'), import('./arvovari/index.js'),
         import('./huomiot/index.js'), import('./lapinakyvyys/index.js'), import('./latvusmalli/index.js'),
         import('./esittely/index.js'), kokeilut
-    ]).then(([maasto, lahihaku, suosikit, korkeusmalli, saavutettavuus, valinta, rajoitteet, retkeily, arvovari, huomiot, lapinakyvyys, latvusmalli, esittely, [asetukset, perille, mittaus, vienti, hiili]]) => {
+    ]).then(([maasto, lahihaku, suosikit, korkeusmalli, saavutettavuus, valinta, rajoitteet, retkeily, arvovari, huomiot, lapinakyvyys, latvusmalli, esittely, [asetukset, perille, mittaus, vienti, hiili, maastoon]]) => {
         maasto.startMaasto();
         lahihaku.startLahihaku();
         suosikit.startSuosikit();
@@ -113,6 +115,8 @@ function init() {
         mittaus?.startMittaus();
         vienti?.startVienti();
         hiili?.startHiili();
+        // Kokeilu #44: maastoon ilman verkkoa (ei kuvaustilassa: ei oikeaa karttaa)
+        if (!KUVAUSTILA) maastoon?.startMaastoon();
         // Viimeisenä: esittely kokoaa muiden ilmoittamat työkalut ja väritykset
         esittely.startEsittely();
     });
@@ -212,15 +216,16 @@ function initMap() {
 
     const attribution = 'Kartta: <a href="https://www.maanmittauslaitos.fi/" target="_blank">MML</a> / <a href="https://kartat.kapsi.fi/" target="_blank">Kapsi</a>';
 
-    const taustakartta = L.tileLayer(CONFIG.layers.taustakartta, {
+    // createTileLayer: ruudut voivat tulla myös laitteelta (maastoon tallennettu alue)
+    const taustakartta = createTileLayer('taustakartta', CONFIG.layers.taustakartta, {
         attribution, maxZoom: 15, minZoom: 1
     });
 
-    const peruskartta = L.tileLayer(CONFIG.layers.peruskartta, {
+    const peruskartta = createTileLayer('peruskartta', CONFIG.layers.peruskartta, {
         attribution, maxZoom: 15, minZoom: 1
     });
 
-    const ortokuva = L.tileLayer(CONFIG.layers.ortokuva, {
+    const ortokuva = createTileLayer('ortokuva', CONFIG.layers.ortokuva, {
         attribution, maxZoom: 15, minZoom: 1
     });
 
@@ -378,6 +383,13 @@ function clearSelection() {
 async function openParcelByReference(reference) {
     const parcels = await fetchParcelsByReference(reference);
     if (!parcels.length) return false;
+    fitParcels(parcels);
+    selectParcels(parcels);
+    return true;
+}
+
+/** Kohdistaa kartan kiinteistön osiin. */
+function fitParcels(parcels) {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     parcels.forEach(parcel => {
         const bounds = getGeometryBounds3067(parcel.geometry);
@@ -389,8 +401,13 @@ async function openParcelByReference(reference) {
     const sw = proj4('EPSG:3067', 'WGS84', [minX, minY]);
     const ne = proj4('EPSG:3067', 'WGS84', [maxX, maxY]);
     state.map.fitBounds([[sw[1], sw[0]], [ne[1], ne[0]]], mapFitOptions({ maxZoom: 16 }, { newSelection: true }));
-    selectParcels(parcels);
-    return true;
+}
+
+/** Laitteelle tallennettu kiinteistö (maastoon, ilman verkkoa): ei kiinteistö- eikä kuviohakuja. */
+function openSaved(parcels, features) {
+    if (!parcels?.length) return;
+    fitParcels(parcels);
+    selectParcels(parcels, { features });
 }
 
 /** Kiinteistö, jolla piste [x, y] (EPSG:3067) on; false, jos pisteessä ei ole kiinteistöä. */
@@ -653,9 +670,10 @@ function showSelection(features, parcel) {
 }
 
 /**
- * Select multiple parcels (parcel parts) and load their forest data
+ * Select multiple parcels (parcel parts) and load their forest data.
+ * saved.features: laitteelle tallennetut kuviot (ei hakua verkosta)
  */
-async function selectParcels(parcels) {
+async function selectParcels(parcels, saved = {}) {
     const loading = document.getElementById('loading');
     const content = document.getElementById('info-content');
 
@@ -692,9 +710,10 @@ async function selectParcels(parcels) {
 
         const combinedBounds = { minX, minY, maxX, maxY };
 
-        const features = KUVAUSTILA && parcels[0]?.properties?.esimerkki
-            ? (await loadEsimerkkimetsa()).features
-            : await fetchForestDataByBounds(combinedBounds);
+        const features = saved.features
+            ?? (KUVAUSTILA && parcels[0]?.properties?.esimerkki
+                ? (await loadEsimerkkimetsa()).features
+                : await fetchForestDataByBounds(combinedBounds));
 
         const filteredFeatures = filterFeaturesByParcels(features, parcels);
         state.setState('currentFeatures', filteredFeatures);

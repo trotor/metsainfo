@@ -58,5 +58,8 @@ export const VIESTIT = {
     viePerille: 'perille:kohde',
     // Vienti → huomiot: kerää vietävät huomiot { reference | null, alueet: [geometry] | null, lisaa(items) };
     // items: [{ point, title, type, text, created }]
-    vientiHuomiot: 'vienti:huomiot'
+    vientiHuomiot: 'vienti:huomiot',
+    // Maastoon → sovellus: avaa laitteelle tallennettu kiinteistö ilman hakuja
+    // { parcels: [Feature], features: [kuvio-Feature] }
+    avaaTallennettu: 'sovellus:avaa-tallennettu'
 };

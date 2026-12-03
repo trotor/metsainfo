@@ -65,7 +65,9 @@ export const FEATURES = {
     perille: { product: PRODUCT_ID, kokeilu: true },
     mittaus: { product: PRODUCT_ID, kokeilu: true, verkossaMaksuton: true },
     vienti: { product: PRODUCT_ID, kokeilu: true, verkossaMaksuton: true },
-    hiili: { product: PRODUCT_ID, kokeilu: true }
+    hiili: { product: PRODUCT_ID, kokeilu: true },
+    // Kokeilu #44: kiinteistön kartta ja tiedot laitteelle maastoon (js/maastoon/), kertaostossa
+    maastoon: { product: PRODUCT_ID, kokeilu: true }
 };
 
 /**
