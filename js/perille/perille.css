@@ -1,0 +1,17 @@
+/* Vie perille (#40) */
+.pe-napautus .leaflet-interactive { pointer-events: none !important; }
+.pe-napautus.leaflet-container { cursor: crosshair; }
+
+.pe-body { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.pe-kohde { margin: 0; font-weight: 700; color: var(--kuusikko); }
+.pe-opas { display: flex; align-items: center; gap: 16px; }
+.pe-nuoli { width: 64px; height: 64px; flex: none; transition: transform .25s ease-out; color: var(--kuusikko); }
+.pe-matka { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pe-suunta { color: var(--kaarna); font-size: 0.9rem; }
+.pe-perilla { font-size: 22px; font-weight: 700; color: #166534; }
+.pe-teksti { margin: 0; color: var(--kaarna); font-size: 0.85rem; line-height: 1.45; }
+.pe-pieni { margin: 0; color: var(--sammal); font-size: 0.75rem; line-height: 1.4; }
+.pe-napit { display: flex; gap: 8px; }
+.pe-napit .kortti-btn { flex: 1 1 auto; }
+.pe-lisa-nappi { margin-top: 6px; }
+.pe-kohdemerkki { background: #b91c1c; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.4); box-sizing: border-box; }

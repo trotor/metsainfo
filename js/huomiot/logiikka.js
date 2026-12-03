@@ -4,7 +4,7 @@
  */
 
 import { containsPoint } from '../location/logic.js';
-import { normalizeParcelId } from '../utils.js';
+import { normalizeParcelId, pointInPolygon3067 } from '../utils.js';
 
 function standIdOf(feature) {
     const fromId = Number(String(feature?.id ?? '').replace(/^stand\./, ''));
@@ -67,4 +67,14 @@ export function notesFor(notes, { reference, standId } = {}) {
     if (standId != null) return notes.filter(n => n.stand && Number(n.stand.standId) === Number(standId));
     if (reference) return notes.filter(n => sameRef(n.parcel?.reference, reference));
     return [];
+}
+
+/**
+ * Vientiin (#42, VIESTIT.vientiHuomiot) menevät huomiot: kiinteistön tunnuksella
+ * tai alueiden (kiinteistön osat, valitut kuviot) sisällä. Ilman kumpaakaan kaikki.
+ */
+export function notesForExport(notes, { reference = null, alueet = null } = {}) {
+    if (!reference && !alueet?.length) return notes;
+    return notes.filter(n => (reference && sameRef(n.parcel?.reference, reference))
+        || (alueet || []).some(g => pointInPolygon3067(n.point, g)));
 }

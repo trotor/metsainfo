@@ -2,7 +2,7 @@ import '../js/vendor/index.js';
 import '../js/config.js';
 import { describe, it, expect } from 'vitest';
 import { TYYPIT, createNotes } from '../js/huomiot/varasto.js';
-import { standAt, standRefOf, linkFromSummary, formatCoords, notesFor } from '../js/huomiot/logiikka.js';
+import { standAt, standRefOf, linkFromSummary, formatCoords, notesFor, notesForExport } from '../js/huomiot/logiikka.js';
 
 function memoryStorage(initial = {}) {
     const data = { ...initial };
@@ -191,5 +191,23 @@ describe('huomion kuvio ja kiinteistö', () => {
         ];
         expect(notesFor(notes, { reference: '99900100010001' }).map(n => n.id)).toEqual(['a', 'b']);
         expect(notesFor(notes, { standId: 11 }).map(n => n.id)).toEqual(['a', 'c']);
+    });
+});
+
+describe('huomiot vientiin (#42)', () => {
+    const n = (id, point, reference) => ({ id, point, parcel: reference ? { reference } : null });
+    const notes = [n('a', [10, 10], '999-1-1-1'), n('b', [500, 500], null), n('c', [5000, 5000], '999-2-2-2')];
+    const alue = { type: 'Polygon', coordinates: [[[400, 400], [600, 400], [600, 600], [400, 600], [400, 400]]] };
+    it('kiinteistön tunnuksella', () => {
+        expect(notesForExport(notes, { reference: '999-1-1-1' }).map(x => x.id)).toEqual(['a']);
+    });
+    it('alueen (valitut kuviot) sisällä, ei muita', () => {
+        expect(notesForExport(notes, { alueet: [alue] }).map(x => x.id)).toEqual(['b']);
+    });
+    it('tunnus tai alue', () => {
+        expect(notesForExport(notes, { reference: '999-2-2-2', alueet: [alue] }).map(x => x.id)).toEqual(['b', 'c']);
+    });
+    it('ilman kiinteistöä ja valintaa kaikki', () => {
+        expect(notesForExport(notes, {}).length).toBe(3);
     });
 });
