@@ -21,6 +21,7 @@
  */
 
 import { purchases, PRODUCT_ID } from './platform/purchases.js';
+import { isNative } from './platform/index.js';
 
 const KOKEILUBUILD = import.meta.env?.VITE_KOKEILU === '1';
 
@@ -58,7 +59,13 @@ export const FEATURES = {
     // Kokeilu trotor/metsainfo#37: kuvioiden värien läpinäkyvyys ilmakuvan päällä, maksuton (js/lapinakyvyys/)
     lapinakyvyys: { product: null, kokeilu: false },
     // Kokeilu: esittely ensimmäisellä avauksella, oston jälkeen ja zoomausvihje, maksuton (js/esittely/)
-    esittely: { product: null, kokeilu: false }
+    esittely: { product: null, kokeilu: false },
+    // Kokeilu #40–#43 (Tero 3.12.2026): maastotyökalut hinta-arvion kertaostossa.
+    // verkossaMaksuton: verkkoversiossa (ei sovellus) auki ilman ostoa
+    perille: { product: PRODUCT_ID, kokeilu: true },
+    mittaus: { product: PRODUCT_ID, kokeilu: true, verkossaMaksuton: true },
+    vienti: { product: PRODUCT_ID, kokeilu: true, verkossaMaksuton: true },
+    hiili: { product: PRODUCT_ID, kokeilu: true }
 };
 
 /**
@@ -80,10 +87,12 @@ export function kokeiluMerkki(id, teksti) {
     return FEATURES[id]?.kokeilu ? teksti : '';
 }
 
-export function isUnlocked(id, p = purchases) {
+export function isUnlocked(id, p = purchases, { native = isNative() } = {}) {
     const feature = FEATURES[id];
     if (!feature) return false;
     if (!feature.product) return true; // maksuton toiminto
+    // Verkkoversiossa maksuton (Mittaa, Vienti); sovelluksessa kertaoston takana
+    if (feature.verkossaMaksuton && !native) return true;
     // Ilman kauppaa: verkkoversiossa maksulliset ovat lukossa (ostonäkymä ohjaa
     // kauppoihin), kokeilubuildin kehitysselaimessa auki
     if (!p.isAvailable()) return feature.kokeilu || KOKEILUBUILD;

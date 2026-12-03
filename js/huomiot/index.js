@@ -13,7 +13,7 @@
 
 import './huomiot.css';
 import * as state from '../state.js';
-import { on, emit, VIESTIT } from '../vayla.js';
+import { on, emit, has, VIESTIT } from '../vayla.js';
 import { coordsEPSG3067ToLatLng } from '../utils.js';
 import { locale } from '../i18n.js';
 import { isUnlocked, kokeiluMerkki } from '../features.js';
@@ -28,7 +28,7 @@ import { showPaywall } from '../ui/estimate.js';
 import { takePhoto, choosePhoto, photoSrc, photoIo } from '../platform/kuvat.js';
 import { TYYPIT, createNotes } from './varasto.js';
 import { MAX_KUVAT, newPhotoId, commitPhotos, removeAllPhotos } from './kuvat.js';
-import { standRefOf, linkFromSummary, formatCoords, notesFor } from './logiikka.js';
+import { standRefOf, linkFromSummary, formatCoords, notesFor, notesForExport } from './logiikka.js';
 import { T } from './teksti.js';
 
 const ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5c-3.6 0-6.5 2.8-6.5 6.4 0 4.7 6.5 12.6 6.5 12.6s6.5-7.9 6.5-12.6c0-3.6-2.9-6.4-6.5-6.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9.5 9h5M12 6.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -391,6 +391,11 @@ export function startHuomiot() {
         else if (action === 'takaisin') toList();
         else if (action === 'avaa') openNote(el.dataset.id);
         else if (action === 'tallenna') save();
+        else if (action === 'perille') {
+            // Vie perille (#40, oma toiminto): tallennettu piste ja nimi; kortti vaihtuu sen korttiin
+            const note = ui.draft?.id ? store.get(ui.draft.id) : null;
+            if (note) emit(VIESTIT.viePerille, { point: note.point, nimi: note.title || T.nimeton });
+        }
         else if (action === 'ota-kuva') addPhoto('camera');
         else if (action === 'valitse-kuva') addPhoto('photos');
         else if (action === 'poista-kuva') removeDraftPhoto(el.dataset.kuva);
@@ -491,6 +496,7 @@ export function startHuomiot() {
             <div class="hu-rivi-tieto"><span>${esc(T.koordinaatit)}</span><span>N ${esc(c.n)} E ${esc(c.e)}<br><span class="hu-pieni">${esc(c.lat)}, ${esc(c.lon)}${d.accuracy ? ` · ${esc(T.tarkkuus(d.accuracy))}` : ''}</span></span></div>
             <p class="hu-pieni">${esc(T.siirraOhje)}</p>
             <button type="button" class="kortti-btn kortti-primary" data-hu="tallenna"${ui.saving ? ' disabled' : ''}>${esc(T.tallenna)}</button>
+            ${d.id && has(VIESTIT.viePerille) ? `<button type="button" class="kortti-btn" data-hu="perille">${esc(T.viePerille)}</button>` : ''}
             <div class="hu-actions">
                 <button type="button" class="kortti-btn" data-hu="takaisin">${esc(T.takaisin)}</button>
                 ${d.id ? `<button type="button" class="kortti-btn hu-poista" data-hu="poista">${esc(ui.confirmDelete ? T.vahvistaPoisto : T.poista)}</button>` : ''}
@@ -569,6 +575,12 @@ export function startHuomiot() {
     }, { replay: true });
 
     on(VIESTIT.tyhjennys, () => { ui.ctx = null; updateLinkRows(); });
+
+    // Vienti (#42, oma toiminto) kerää huomiot tiedostoon: kuvat eivät lähde mukaan
+    on(VIESTIT.vientiHuomiot, ({ reference, alueet, lisaa }) => {
+        lisaa(notesForExport(store.list(), { reference, alueet })
+            .map(n => ({ point: n.point, title: n.title || T.nimeton, type: T.tyypit[n.type] || n.type, text: n.text, created: n.created })));
+    });
 
     store.onChange(() => { decorate(); sync(); });
     purchases.onChange(() => {

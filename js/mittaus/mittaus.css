@@ -1,0 +1,14 @@
+/* Mittaa kartalta (#41) */
+.mi-napautus .leaflet-interactive { pointer-events: none !important; }
+.mi-napautus.leaflet-container { cursor: crosshair; }
+
+.mi-body { display: flex; flex-direction: column; gap: 10px; }
+.mi-tulokset { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+.mi-tulokset dt { color: var(--sammal); font-size: 0.85rem; }
+.mi-tulokset dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mi-teksti { margin: 0; color: var(--kaarna); font-size: 0.85rem; line-height: 1.45; }
+.mi-pieni { margin: 0; color: var(--sammal); font-size: 0.75rem; line-height: 1.4; }
+.mi-varoitus { margin: 0; color: #9a3412; font-size: 0.8rem; }
+.mi-napit { display: flex; flex-wrap: wrap; gap: 8px; }
+.mi-napit .kortti-btn { flex: 1 1 auto; }
+.mi-piste { background: #fff; border: 3px solid #b45309; border-radius: 50%; box-sizing: border-box; }

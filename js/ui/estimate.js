@@ -48,7 +48,12 @@ export function estimateEnabled() {
 
 // Ostonäkymän listaan vain kertaostoon kuuluvat toiminnot (js/features.js product);
 // maksuttomat (myöhemmin ehkä maksulliset) eivät ole listalla
-const ETU_TOIMINNOT = [['maastotila', 'etuMaasto'], ['lahihaku', 'etuLahihaku'], ['arvovari', 'etuArvovari'], ['huomiot', 'etuHuomiot'], ['saavutettavuus', 'etuSaavutettavuus']];
+const ETU_TOIMINNOT = [['maastotila', 'etuMaasto'], ['lahihaku', 'etuLahihaku'], ['arvovari', 'etuArvovari'], ['huomiot', 'etuHuomiot'], ['saavutettavuus', 'etuSaavutettavuus'],
+    ['perille', 'etuPerille'], ['mittaus', 'etuMittaus'], ['vienti', 'etuVienti'], ['hiili', 'etuHiili']];
+const KOKEILUBUILD = import.meta.env?.VITE_KOKEILU === '1';
+/** Listalle kertaoston toiminnot; kokeilussa oleva vain kokeilubuildissa (muualla koodia ei ole). */
+export const etuToiminnot = (kokeilubuild = KOKEILUBUILD) =>
+    ETU_TOIMINNOT.filter(([id]) => FEATURES[id]?.product && (!FEATURES[id].kokeilu || kokeilubuild));
 
 const storeLinksHtml = () => `<div class="est-kaupat">
     <a class="est-btn est-kauppa" href="${STORE_LINKS.appStore}" target="_blank" rel="noopener">${T.appStore}</a>
@@ -552,7 +557,7 @@ async function openPaywall() {
         <ul>
             <li>${T.etuHinnat}</li>
             <li>${T.etuRaportti}</li>
-            ${ETU_TOIMINNOT.filter(([id]) => FEATURES[id]?.product).map(([, k]) => `<li>${T[k]}</li>`).join('')}
+            ${etuToiminnot().map(([, k]) => `<li>${T[k]}</li>`).join('')}
             <li>${T.etuKertaosto}</li>
         </ul>
         <button type="button" class="est-btn-outline pw-wide" data-est="demo">${T.kokeileEsimerkilla}</button>
