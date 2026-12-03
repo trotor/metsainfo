@@ -94,7 +94,7 @@ Nämä työkalut ovat nyt maksuttomia. Osa niistä voi myöhemmin muuttua erikse
 ### Testiversiossa (TestFlight)
 - **Kielet** – suomi, ruotsi ja englanti.
 
-Hinta-arvion kertaostoon (Mittaa ja Vienti ovat verkkoversiossa maksuttomia):
+Hinta-arvion kertaostoon. Kun nämä julkaistaan, Mittaa ja Vienti tulevat verkkoversioon maksuttomina:
 - **Vie perille** – matka, ilmansuunta ja kompassinuoli omasta sijainnista huomioon, kuvioon tai kartalta valittuun kohtaan, ja kartalla viiva perille. Esimerkiksi tuulenkaadon tai rajapyykin löytämiseen maastossa.
 - **Mittaa kartalta** – matka, pinta-ala ja ympärysmitta napauttamalla kartalta tai kävellen omasta sijainnista (esim. ajouran pituus tai hakkuualan koko).
 - **Vie tiedostoksi** – kiinteistön rajat, kuviot tietoineen ja huomiot GeoJSON-, KML- tai GPX-tiedostona esimerkiksi QGIS:iin, Google Earthiin, GPS-laitteeseen tai metsäurakoitsijalle.

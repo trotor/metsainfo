@@ -19,7 +19,7 @@ import { isUnlocked, kokeiluMerkki } from '../features.js';
 import { purchases } from '../platform/purchases.js';
 import { compassSupported, requestCompassPermission, watchCompass } from '../platform/compass.js';
 import { isStale } from '../location/logic.js';
-import { onPositionChange, requestLocation } from '../ui/location-ui.js';
+import { onPositionChange, requestLocation, showToast } from '../ui/location-ui.js';
 import { isMobileLayout } from '../ui/layout.js';
 import { createCard, cardHeader } from '../ui/kortti.js';
 import { registerTool } from '../ui/tyokalut.js';
@@ -58,7 +58,8 @@ export function startPerille() {
         icon: L.divIcon({ className: 'pe-kohdemerkki', iconSize: [20, 20], iconAnchor: [10, 10] })
     });
 
-    const card = createCard({ id: 'perille', label: T.nappi, className: 'perille-kortti', onClose: () => stop(), notifyHidden: true });
+    // Kortin sulku (× tai toinen kortti) pienentää opastuksen siruksi; Lopeta lopettaa sen
+    const card = createCard({ id: 'perille', label: T.nappi, className: 'perille-kortti', onClose: () => pause(), notifyHidden: true });
     const tool = registerTool({
         id: 'perille', label: T.nappi, description: T.kuvaus, icon: ICON, order: 44,
         onSelect: () => openCard(), onStop: () => stop(), locked
@@ -78,7 +79,7 @@ export function startPerille() {
     const sync = () => {
         const g = guidance();
         tool.setStatus({
-            active: card.isOpen || Boolean(ui.target),
+            active: card.isOpen || Boolean(ui.target) || ui.tapping,
             cardOpen: card.isOpen,
             detail: g ? (g.arrived ? T.perilla : muotoileMatka(g.m, locale())) : ''
         });
@@ -181,6 +182,14 @@ export function startPerille() {
         render();
     }
 
+    /** Kortti kiinni: kohde ja opastus jäävät, siru näyttää matkan. */
+    function pause() {
+        stopTap();
+        card.close();
+        if (!ui.target) stopTracking();
+        sync();
+    }
+
     function stop() {
         stopTap();
         stopTracking();
@@ -250,14 +259,18 @@ export function startPerille() {
     }
 
     card.el.addEventListener('click', (e) => {
-        if (e.target.closest('[data-close]')) return stop();
+        if (e.target.closest('[data-close]')) return pause();
         const action = e.target.closest('[data-pe]')?.dataset.pe;
         if (action === 'lopeta') stop();
         else if (action === 'vaihda') {
             ui.target = null;
             drawMap();
             startTap();
-            if (isMobileLayout()) card.close(); // kartta näkyviin; siru tuo kortin takaisin
+            if (isMobileLayout()) {
+                // Kartta näkyviin; siru tuo kortin takaisin
+                card.close();
+                showToast(T.napautaKohde, 4000);
+            }
             render();
         } else if (action === 'yrita') {
             stopTracking();

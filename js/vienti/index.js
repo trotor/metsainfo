@@ -13,6 +13,7 @@
 import './vienti.css';
 import { on, emit, has, VIESTIT } from '../vayla.js';
 import { isUnlocked, kokeiluMerkki } from '../features.js';
+import { formatCadastralReference } from '../utils.js';
 import { purchases } from '../platform/purchases.js';
 import { isNative } from '../platform/index.js';
 import { shareTextFile } from '../platform/share.js';
@@ -108,7 +109,9 @@ export function startVienti() {
         const items = kokoa({ parcel: t.parcel, features: t.features, huomiot: notes, mukaan, nimet: { kuvio: T.kuvio } });
         if (!items.length) { showToast(T.valitseJotain); return; }
         const nimi = !t.parcel ? T.huomioita : t.valinta ? T.valinta(t.features.length) : (ui.ctx?.label || t.reference || 'Metsäinfo');
-        const file = tiedostonimi({ reference: t.parcel?.properties?.label || t.reference, valinta: t.valinta && Boolean(t.parcel) }, ui.muoto);
+        // Tiedostonimeen kiinteistötunnus (kuten CSV:ssä), nimi vain jos tunnusta ei ole
+        const tunnus = t.reference ? formatCadastralReference(t.reference) : t.parcel?.properties?.label;
+        const file = tiedostonimi({ reference: tunnus, valinta: t.valinta && Boolean(t.parcel) }, ui.muoto);
         const text = sisalto(items, ui.muoto, nimi, T.kansiot);
         ui.busy = true;
         render();
