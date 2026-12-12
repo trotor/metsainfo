@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MOBILE_QUERY, TABLET_QUERY, MOBILE_WIDE_QUERY, isMobileLayout, isTabletLayout, onLayoutChange, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, topInset } from '../js/ui/layout.js';
+import { MOBILE_QUERY, TABLET_QUERY, MOBILE_WIDE_QUERY, isMobileLayout, isTabletLayout, onLayoutChange, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, topInset, revealOnResize, revealTarget } from '../js/ui/layout.js';
 
 const fakeWin = (matches) => ({
     matchMedia: (q) => ({ matches, media: q, addEventListener() {}, removeEventListener() {} })
@@ -108,5 +108,43 @@ describe('layout', () => {
         expect(panIntoView({ left: 100, top: 100, right: 400, bottom: 500 }, size, pad)).toEqual([-344, 0]);
         // Liian suuri: keskitetään näkyvään alueeseen
         expect(panIntoView({ left: 0, top: 0, right: 2000, bottom: 400 }, size, pad)).toEqual([196, -80]);
+    });
+
+    describe('näkymän korjaus asettelun vaihtuessa (#48)', () => {
+        it('revealOnResize: tabletissa aina', () => {
+            expect(revealOnResize({ mobile: true, tablet: true, prevWidth: 951, width: 951 })).toBe(true);
+        });
+
+        it('revealOnResize: mobiilissa, kun leveys muuttuu (Duon avaus tai sulku pystyssä, kierto)', () => {
+            expect(revealOnResize({ mobile: true, tablet: false, prevWidth: 466, width: 669 })).toBe(true);
+            expect(revealOnResize({ mobile: true, tablet: false, prevWidth: 669, width: 466 })).toBe(true);
+        });
+
+        it('revealOnResize: mobiilissa ei, kun vain korkeus muuttuu (näppäimistö)', () => {
+            expect(revealOnResize({ mobile: true, tablet: false, prevWidth: 466, width: 466 })).toBe(false);
+        });
+
+        it('revealOnResize: työpöydällä ei koskaan', () => {
+            expect(revealOnResize({ mobile: false, tablet: false, prevWidth: 1200, width: 900 })).toBe(false);
+        });
+
+        const layer = (valid) => ({ getBounds: () => ({ isValid: () => valid }) });
+
+        it('revealTarget: korostettu kuvio ennen kiinteistöä', () => {
+            const stand = layer(true);
+            const parcel = layer(true);
+            expect(revealTarget(stand, parcel)).toBe(stand);
+        });
+
+        it('revealTarget: kiinteistö, kun kuviota ei ole korostettu', () => {
+            const parcel = layer(true);
+            expect(revealTarget(layer(false), parcel)).toBe(parcel);
+            expect(revealTarget(null, parcel)).toBe(parcel);
+        });
+
+        it('revealTarget: null, kun kumpaakaan ei ole', () => {
+            expect(revealTarget(null, null)).toBe(null);
+            expect(revealTarget(layer(false), layer(false))).toBe(null);
+        });
     });
 });

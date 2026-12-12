@@ -95,3 +95,26 @@ export function panIntoView(box, size, pad) {
     };
     return [axis(box.left, box.right, l, size.x - r), axis(box.top, box.bottom, t, size.y - b)];
 }
+
+/**
+ * Korjataanko kartan näkymä ikkunan koon muuttuessa (#48). Tabletissa aina
+ * (kierto, Split View). Mobiilissa vain, kun leveys muuttuu (Duon avaus tai
+ * sulku pystyssä, kierto), ei pelkästä korkeudesta, jota näppäimistö muuttaa.
+ * Työpöytä pysyy ennallaan.
+ */
+export function revealOnResize({ mobile, tablet, prevWidth, width }) {
+    if (tablet) return true;
+    return Boolean(mobile) && prevWidth !== width;
+}
+
+/**
+ * Mikä tuodaan näkyviin asettelun vaihtuessa: korostettu kuvio, jos sellainen
+ * on, muuten valittu kiinteistö. Iso kiinteistö ei mahdu näkyviin, joten sen
+ * keskittäminen siirtäisi valitun kuvion reunalle.
+ */
+export function revealTarget(standLayer, parcelLayer) {
+    const valid = (layer) => Boolean(layer?.getBounds?.()?.isValid?.());
+    if (valid(standLayer)) return standLayer;
+    if (valid(parcelLayer)) return parcelLayer;
+    return null;
+}

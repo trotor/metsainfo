@@ -4,7 +4,7 @@
  */
 
 import { T } from './teksti.js';
-import { isMobileLayout, isTabletLayout, onLayoutChange, topInset, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset } from './layout.js';
+import { isMobileLayout, isTabletLayout, onLayoutChange, topInset, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, revealOnResize, revealTarget } from './layout.js';
 import { createSheet, resolveRelease, nextSnapOnTap, TAP_THRESHOLD } from './sheet.js';
 import { copyParcelLink, downloadCSV } from './actions.js';
 import { initTips } from './tips.js';
@@ -86,15 +86,15 @@ function tabletPanelRight() {
 }
 
 /**
- * Siirtää valitun kiinteistön näkyvälle alueelle, jos paneeli peittää sen.
- * Zoomiin ei kosketa, jotta käyttäjän oma zoomaus säilyy.
+ * Siirtää korostetun kuvion tai valitun kiinteistön näkyvälle alueelle, jos
+ * paneeli peittää sen tai se on näkymän ulkopuolella. Zoomiin ei kosketa,
+ * jotta käyttäjän oma zoomaus säilyy.
  */
 function revealIfCovered() {
     const map = state.map;
-    const layer = state.selectedParcelLayer;
+    const layer = revealTarget(state.highlightedStandLayer, state.selectedParcelLayer);
     if (!map || !layer || panelEl.classList.contains('hidden')) return;
-    const bounds = layer.getBounds?.();
-    if (!bounds?.isValid()) return;
+    const bounds = layer.getBounds();
     const a = map.latLngToContainerPoint(bounds.getNorthWest());
     const b = map.latLngToContainerPoint(bounds.getSouthEast());
     const box = { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), right: Math.max(a.x, b.x), bottom: Math.max(a.y, b.y) };
@@ -299,10 +299,15 @@ export function initPanel({ onClearSelection }) {
         // näkyviin, jos se jäi paneelin alle. Leaflet päivittää kokonsa ensin.
         if (swapped) scheduleReveal();
     });
+    let lastWidth = window.innerWidth;
     window.addEventListener('resize', () => {
         sheet.recompute();
-        // Tabletin kierto ja Split View muuttavat paneelin leveyttä ja kartan kokoa
-        if (isTabletLayout()) scheduleReveal();
+        // Tabletin kierto ja Split View muuttavat paneelin leveyttä ja kartan kokoa;
+        // mobiilissa Duon avaus tai sulku pystyssä ja kierto muuttavat leveyttä (#48)
+        const width = window.innerWidth;
+        const reveal = revealOnResize({ mobile: isMobileLayout(), tablet: isTabletLayout(), prevWidth: lastWidth, width });
+        lastWidth = width;
+        if (reveal) scheduleReveal();
     });
     // Tabletin pienennetty paneeli on kurkistusrivin korkuinen, ja rivi vaihtuu
     // (haetaan → yhteenveto) ja rivittyy paneelin leveyden mukaan
