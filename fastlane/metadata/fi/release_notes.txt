@@ -1,7 +1,3 @@
-Uutta versiossa 4.2.0:
-• Vie perille: suunta, matka ja kompassinuoli huomioon, kuvioon tai kartan kohtaan
-• Mittaa: matka ja pinta-ala kartalta tai kävellen
-• Vie tiedostoksi: rajat, kuviot ja huomiot GPX-, KML- tai GeoJSON-tiedostona
-• Hiili: puuston hiilivarasto ja vuotuinen sidonta
-• Ilman verkkoa: kiinteistön tai valitsemasi alueen kartta laitteelle metsään ilman kenttää
-Uudet työkalut kuuluvat hinta-arvion kertaostoon.
+Uutta versiossa 4.2.1:
+• Valittu kuvio pysyy kartalla näkyvissä, kun laite käännetään tai taitettava puhelin avataan tai suljetaan
+• Uutta-ikkunassa tieto hinta-arvion kertaoston julkaisuhinnan voimassaolosta
