@@ -41,7 +41,10 @@ export const TEKSTIT = {
         uuttaAlue: 'Ilman verkkoa: kiinteistön kartta ja tiedot tai valitsemasi alueen kartta laitteelle metsään ilman kenttää',
         uuttaHuomio: 'Uudet työkalut kuuluvat puukaupan hinta-arvion kertaostoon.',
         uuttaVerkossa: 'Verkkoversiossa Mittaa ja Vie tiedostoksi ovat maksuttomia.',
-        katsoEsittely: 'Katso esittely'
+        katsoEsittely: 'Katso esittely',
+        uuttaKorjaus: 'Korjattu: valittu kuvio pysyy kartalla näkyvissä, kun laite käännetään tai taitettava puhelin avataan tai suljetaan.',
+        tarjous: 'Puukaupan hinta-arvion kertaosto on julkaisuhintaan 9,99 € tammikuun loppuun (31.1.2027) asti, sen jälkeen 12,99 €.',
+        tarjousVerkossa: 'Osto tehdään sovelluksessa (App Store tai Google Play).'
     },
     sv: {
         ohita: 'Hoppa över',
@@ -82,7 +85,10 @@ export const TEKSTIT = {
         uuttaAlue: 'Utan nät: fastighetens karta och uppgifter eller kartan över ett valt område på enheten för skogen utan täckning',
         uuttaHuomio: 'De nya verktygen ingår i engångsköpet för virkesaffärsuppskattningen.',
         uuttaVerkossa: 'I webbversionen är Mät och Exportera till fil kostnadsfria.',
-        katsoEsittely: 'Visa introduktionen'
+        katsoEsittely: 'Visa introduktionen',
+        uuttaKorjaus: 'Åtgärdat: den valda figuren förblir synlig på kartan när enheten vrids eller en vikbar telefon öppnas eller stängs.',
+        tarjous: 'Engångsköpet för virkesaffärsuppskattningen har introduktionspriset 9,99 € till slutet av januari (31.1.2027), därefter 12,99 €.',
+        tarjousVerkossa: 'Köpet görs i appen (App Store eller Google Play).'
     },
     en: {
         ohita: 'Skip',
@@ -123,7 +129,10 @@ export const TEKSTIT = {
         uuttaAlue: 'Offline: the property map and data, or the map of an area you choose, on the device for the forest without a signal',
         uuttaHuomio: 'The new tools are part of the timber sale estimate purchase.',
         uuttaVerkossa: 'In the web version, Measure and Export to file are free.',
-        katsoEsittely: 'Show the introduction'
+        katsoEsittely: 'Show the introduction',
+        uuttaKorjaus: 'Fixed: the selected stand stays visible on the map when the device is rotated or a foldable phone is opened or closed.',
+        tarjous: 'The timber sale estimate purchase has a launch price of €9.99 until the end of January (31 January 2027), then €12.99.',
+        tarjousVerkossa: 'The purchase is made in the app (App Store or Google Play).'
     }
 };
 // Käyttöohjeen osio (js/ui/ohje-osiot.js)

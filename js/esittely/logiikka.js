@@ -95,7 +95,11 @@ export function naytetaankoZoomVihje({ zoom, minZoom, kiinteistoAuki, suljettu }
  * UUTTA_VERSIO kasvatetaan, kun ikkunan sisältö vaihdetaan uuteen versioon.
  */
 export const UUTTA_KEY = 'metsainfo.uutta';
-export const UUTTA_VERSIO = '4.2';
+export const UUTTA_VERSIO = '4.2.1';
+/** Versio, jonka työkaluja ikkuna esittelee (4.2). 4.2.1 lisää vain julkaisuhinnan muistutuksen. */
+export const UUTTA_TYOKALUT = '4.2';
+/** Julkaisuhinta 9,99 € on voimassa 31.1.2027 asti (paikallista aikaa), sitten 12,99 €. */
+export const TARJOUS_LOPPUU = new Date(2027, 1, 1);
 const EI_KAYTTOA = ['metsainfo.esittely', UUTTA_KEY, 'metsainfo.kieli', 'metsainfo.devOstot'];
 
 /** Onko laitteella aiemman käytön jälkiä (avaimet luettu ennen kuin tämä käynnistys kirjoittaa mitään). */
@@ -108,8 +112,16 @@ export function vanhaKayttaja(keys) {
  * jaettu kiinteistölinkki. Muuten kyllä, jos esittely on jo nähty tai laite
  * on ollut käytössä ennen esittelyä (4.0.x). Uusi käyttäjä saa esittelyn.
  */
-export function naytetaankoUutta({ nahty, tila, vanha, search = '' }) {
+export function naytetaankoUutta({ nahty, tila, vanha, search = '', entitled = false, now = new Date() }) {
     if (nahty === UUTTA_VERSIO) return false;
     if (new URLSearchParams(search).has('parcel')) return false;
-    return Boolean(tila || vanha);
+    if (!(tila || vanha)) return false;
+    // 4.2:n työkalut jo nähty: ikkuna vain julkaisuhinnan muistutukseksi ostamattomalle
+    if (nahty === UUTTA_TYOKALUT) return naytetaankoTarjous({ entitled, now });
+    return true;
+}
+
+/** Julkaisuhinnan muistutus: vain kertaostoa vailla olevalle ja vain tarjouksen aikana. */
+export function naytetaankoTarjous({ entitled, now = new Date() }) {
+    return !entitled && now < TARJOUS_LOPPUU;
 }

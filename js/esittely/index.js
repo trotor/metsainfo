@@ -27,7 +27,7 @@ import { isMobileLayout } from '../ui/layout.js';
 import { addHelpSection } from '../ui/ohje-osiot.js';
 import { on, VIESTIT } from '../vayla.js';
 import { T } from './teksti.js';
-import { TILA_KEY, OSTO_KEY, VIHJE_KEY, UUTTA_KEY, UUTTA_VERSIO, lue, tallenna, naytetaankoAlussa, naytetaankoOsto, aiempiOsto, maksulliset, sijoita, naytetaankoZoomVihje, vanhaKayttaja, naytetaankoUutta } from './logiikka.js';
+import { TILA_KEY, OSTO_KEY, VIHJE_KEY, UUTTA_KEY, UUTTA_VERSIO, UUTTA_TYOKALUT, lue, tallenna, naytetaankoAlussa, naytetaankoOsto, aiempiOsto, maksulliset, sijoita, naytetaankoZoomVihje, vanhaKayttaja, naytetaankoUutta, naytetaankoTarjous } from './logiikka.js';
 import { KUVAUSTILA } from '../demo/kuvaustila.js';
 import { registerBackStep } from '../ui/back.js';
 import { isNative } from '../platform/index.js';
@@ -213,13 +213,25 @@ function uutuudetHtml() {
         `<li>${esc(T.uuttaAlue)}</li>`
     ].join('');
     const huomio = isNative() ? T.uuttaHuomio : `${T.uuttaHuomio} ${T.uuttaVerkossa}`;
-    return `<p>${esc(T.uutta)}</p><ul class="es-lista es-uutta">${rivit}</ul><p class="es-huomio">${esc(huomio)}</p>`;
+    return `<p>${esc(T.uutta)}</p><ul class="es-lista es-uutta">${rivit}</ul><p class="es-huomio">${esc(huomio)}</p>${tarjousHtml()}`;
+}
+
+/** Julkaisuhinnan muistutus (4.2.1) ostamattomalle tammikuun loppuun asti */
+function tarjousHtml() {
+    if (!naytetaankoTarjous({ entitled: purchases.isEntitled() })) return '';
+    const teksti = isNative() ? T.tarjous : `${T.tarjous} ${T.tarjousVerkossa}`;
+    return `<p class="es-tarjous">${esc(teksti)}</p>`;
 }
 
 function naytaUutuudet() {
     // Ennen esittelyä käyttänyt (4.0.x) saa esittelyn halutessaan napista; suljettuna se ei tule itsestään
     const ilmanEsittelya = !lue(storage, TILA_KEY);
-    avaa([{ id: 'uutta', otsikko: T.uuttaOtsikko, html: uutuudetHtml(), lisanappi: { label: T.katsoEsittely, toiminto: 'esittely' } }], {
+    // 4.2:n työkalut jo nähty: vain korjaus ja julkaisuhinnan muistutus, napista hinta-arvion esittely
+    const vainTarjous = lue(storage, UUTTA_KEY) === UUTTA_TYOKALUT;
+    const vaihe = vainTarjous
+        ? { id: 'uutta', otsikko: T.uuttaOtsikko, html: `<p>${esc(T.uuttaKorjaus)}</p>${tarjousHtml()}`, lisanappi: { label: T.kokeile, toiminto: 'demo' } }
+        : { id: 'uutta', otsikko: T.uuttaOtsikko, html: uutuudetHtml(), lisanappi: { label: T.katsoEsittely, toiminto: 'esittely' } };
+    avaa([vaihe], {
         oma: {
             nappi: T.selva,
             tallenna: () => {
@@ -300,7 +312,7 @@ export function startEsittely() {
     setTimeout(() => {
         const tila = lue(storage, TILA_KEY);
         const search = window.location.search;
-        if (naytetaankoUutta({ nahty: lue(storage, UUTTA_KEY), tila, vanha, search })) naytaUutuudet();
+        if (naytetaankoUutta({ nahty: lue(storage, UUTTA_KEY), tila, vanha, search, entitled: purchases.isEntitled() })) naytaUutuudet();
         else if (naytetaankoAlussa({ tila, search })) aloitaEsittely();
         else tarkistaOsto();
         paivitaVihje();

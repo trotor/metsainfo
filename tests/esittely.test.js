@@ -87,7 +87,7 @@ describe('aiempi osto', () => {
     });
 });
 
-import { UUTTA_VERSIO, vanhaKayttaja, naytetaankoUutta } from '../js/esittely/logiikka.js';
+import { UUTTA_VERSIO, UUTTA_TYOKALUT, vanhaKayttaja, naytetaankoUutta, naytetaankoTarjous } from '../js/esittely/logiikka.js';
 
 describe('uutta-ikkuna', () => {
     it('vanha käyttäjä tunnistetaan aiemmista metsainfo-avaimista', () => {
@@ -114,3 +114,33 @@ describe('uutta-ikkuna', () => {
         expect(naytetaankoUutta({ nahty: null, tila: 'katsottu', vanha: true, search: '?parcel=999-1-1-1' })).toBe(false);
     });
 });
+
+describe('julkaisuhinnan muistutus uutta-ikkunassa (4.2.1)', () => {
+    const joulukuu = new Date(2026, 11, 12, 12, 0);
+    const viimeinen = new Date(2027, 0, 31, 23, 59);
+    const helmikuu = new Date(2027, 1, 1, 0, 0);
+
+    it('tarjous näytetään vain ostamattomalle tammikuun loppuun asti', () => {
+        expect(naytetaankoTarjous({ entitled: false, now: joulukuu })).toBe(true);
+        expect(naytetaankoTarjous({ entitled: false, now: viimeinen })).toBe(true);
+        expect(naytetaankoTarjous({ entitled: false, now: helmikuu })).toBe(false);
+        expect(naytetaankoTarjous({ entitled: true, now: joulukuu })).toBe(false);
+    });
+
+    it('4.2:n uutuudet nähnyt saa ikkunan vain tarjouksen takia', () => {
+        const pohja = { nahty: UUTTA_TYOKALUT, tila: 'katsottu', vanha: true };
+        expect(naytetaankoUutta({ ...pohja, entitled: false, now: joulukuu })).toBe(true);
+        expect(naytetaankoUutta({ ...pohja, entitled: true, now: joulukuu })).toBe(false);
+        expect(naytetaankoUutta({ ...pohja, entitled: false, now: helmikuu })).toBe(false);
+    });
+
+    it('4.2:n uutuudet näkemätön saa ikkunan ostosta riippumatta', () => {
+        expect(naytetaankoUutta({ nahty: '4.0', tila: 'katsottu', vanha: true, entitled: true, now: helmikuu })).toBe(true);
+    });
+
+    it('4.2.1 nähty: ei uudelleen', () => {
+        expect(UUTTA_VERSIO).not.toBe(UUTTA_TYOKALUT);
+        expect(naytetaankoUutta({ nahty: UUTTA_VERSIO, tila: 'katsottu', vanha: true, entitled: false, now: joulukuu })).toBe(false);
+    });
+});
+
