@@ -95,9 +95,9 @@ function init() {
         import('./valinta/index.js'), import('./rajoitteet/index.js'), import('./retkeily/index.js'), import('./arvovari/index.js'),
         import('./huomiot/index.js'), import('./lapinakyvyys/index.js'), import('./latvusmalli/index.js'),
         import('./esittely/index.js'), import('./perille/index.js'), import('./mittaus/index.js'),
-        import('./vienti/index.js'), import('./hiili/index.js'), import('./maastoon/index.js'), kokeilut
+        import('./vienti/index.js'), import('./hiili/index.js'), import('./maastoon/index.js'), import('./paivitys/index.js'), kokeilut
     ]).then(([maasto, lahihaku, suosikit, korkeusmalli, saavutettavuus, valinta, rajoitteet, retkeily, arvovari, huomiot, lapinakyvyys, latvusmalli, esittely,
-        perille, mittaus, vienti, hiili, maastoon, [asetukset]]) => {
+        perille, mittaus, vienti, hiili, maastoon, paivitys, [asetukset]]) => {
         maasto.startMaasto();
         lahihaku.startLahihaku();
         suosikit.startSuosikit();
@@ -120,6 +120,8 @@ function init() {
         if (!KUVAUSTILA) maastoon.startMaastoon();
         // Viimeisenä: esittely kokoaa muiden ilmoittamat työkalut ja väritykset
         esittely.startEsittely();
+        // Sovelluksessa: ilmoitus, kun kaupassa on uudempi versio (odottaa esittelyn sulkemista)
+        paivitys.startPaivitys();
     });
 }
 

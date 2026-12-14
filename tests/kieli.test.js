@@ -24,6 +24,7 @@ import { TEKSTIT as MAASTOON } from '../js/maastoon/teksti.js';
 import { TEKSTIT as MITTAUS } from '../js/mittaus/teksti.js';
 import { TEKSTIT as VIENTI } from '../js/vienti/teksti.js';
 import { TEKSTIT as HIILI } from '../js/hiili/teksti.js';
+import { TEKSTIT as PAIVITYS } from '../js/paivitys/teksti.js';
 import { TEKSTIT as ESTIMATE } from '../js/ui/estimate-teksti.js';
 import { formatNumber } from '../js/utils.js';
 import { TEKSTIT as UI } from '../js/ui/teksti.js';
@@ -46,7 +47,7 @@ describe('kielet', () => {
         ['maasto', MAASTO], ['lähihaku', LAHIHAKU], ['suosikit', SUOSIKIT],
         ['korkeusmalli', KORKEUSMALLI], ['latvusmalli', LATVUSMALLI], ['esittely', ESITTELY], ['asetukset', ASETUKSET], ['käyttöliittymä', UI],
         ['hinta-arvio', ESTIMATE], ['sivu', SIVU], ['saavutettavuus', SAAVUTETTAVUUS], ['valinta', VALINTA], ['tyokalut', TYOKALUT], ['rajoitteet', RAJOITTEET], ['retkeily', RETKEILY], ['arvovari', ARVOVARI], ['huomiot', HUOMIOT], ['läpinäkyvyys', LAPINAKYVYYS], ['ohjeosiot', OHJEOSIOT],
-        ['vie perille', PERILLE], ['mittaus', MITTAUS], ['vienti', VIENTI], ['hiili', HIILI], ['maastoon', MAASTOON]
+        ['vie perille', PERILLE], ['mittaus', MITTAUS], ['vienti', VIENTI], ['hiili', HIILI], ['maastoon', MAASTOON], ['päivitys', PAIVITYS]
     ])('%s: kaikilla kielillä samat avaimet', (_, t) => {
         expect(shape(t.en)).toEqual(shape(t.fi));
         expect(t.sv, 'ruotsinkieliset tekstit puuttuvat').toBeDefined();

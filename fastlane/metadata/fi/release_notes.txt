@@ -1,4 +1,5 @@
-Uutta versiossa 4.2.2:
+Uutta versiossa 4.3.0:
+• Sovellus kertoo, kun kaupassa on uudempi versio, ja Päivitä-nappi vie suoraan kauppaan
 • Puuston hiilivarasto näkyy yhteenvedossa puuston tietojen jälkeen
 • Koko näytön tietopaneelin yläreuna on siistimpi, kun kartta jää sen alle
 • Työkalujen kuvaukset yhtenäistetty

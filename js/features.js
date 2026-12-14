@@ -67,7 +67,9 @@ export const FEATURES = {
     vienti: { product: PRODUCT_ID, kokeilu: false, verkossaMaksuton: true },
     hiili: { product: PRODUCT_ID, kokeilu: false },
     // Kokeilu #44: kiinteistön kartta ja tiedot laitteelle maastoon (js/maastoon/), kertaostossa
-    maastoon: { product: PRODUCT_ID, kokeilu: false }
+    maastoon: { product: PRODUCT_ID, kokeilu: false },
+    // Sovelluksen päivitysilmoitus, kun kaupassa on uudempi versio, maksuton (js/paivitys/)
+    paivitys: { product: null, kokeilu: false }
 };
 
 /**

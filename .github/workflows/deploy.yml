@@ -38,6 +38,20 @@ jobs:
       - name: Aja testit
         run: npm test
 
+      - name: Asenna Playwrightin Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Aja savutestit (kuvaustila, puhelin, tabletti ja työpöytä)
+        run: npm run test:e2e
+
+      - name: Tallenna savutestien jäljet
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: savutestit
+          path: test-results
+          retention-days: 7
+
       - name: Rakenna
         run: npm run build
 

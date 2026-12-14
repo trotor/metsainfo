@@ -11,6 +11,8 @@ Thumbs.db
 
 # MCP and Playwright
 .playwright-mcp/
+test-results/
+playwright-report/
 
 # Python
 __pycache__/
