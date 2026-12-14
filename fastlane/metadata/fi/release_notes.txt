@@ -1,3 +1,4 @@
-Uutta versiossa 4.2.1:
-• Valittu kuvio pysyy kartalla näkyvissä, kun laite käännetään tai taitettava puhelin avataan tai suljetaan
-• Uutta-ikkunassa tieto hinta-arvion kertaoston julkaisuhinnan voimassaolosta
+Uutta versiossa 4.2.2:
+• Puuston hiilivarasto näkyy yhteenvedossa puuston tietojen jälkeen
+• Koko näytön tietopaneelin yläreuna on siistimpi, kun kartta jää sen alle
+• Työkalujen kuvaukset yhtenäistetty
