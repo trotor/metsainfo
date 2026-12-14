@@ -4,7 +4,7 @@ import { pick } from '../i18n.js';
 export const TEKSTIT = {
     fi: {
         nappi: 'Mittaa',
-        kuvaus: 'Matka ja pinta-ala kartalta tai kävellen',
+        kuvaus: 'Matka ja pinta-ala kartalta tai kävellen.',
         otsikko: 'Mittaa kartalta',
         sulje: 'Sulje',
         kokeilu: 'Kokeilu',
@@ -26,7 +26,7 @@ export const TEKSTIT = {
     },
     sv: {
         nappi: 'Mät',
-        kuvaus: 'Sträcka och areal på kartan eller till fots',
+        kuvaus: 'Sträcka och areal på kartan eller till fots.',
         otsikko: 'Mät på kartan',
         sulje: 'Stäng',
         kokeilu: 'Försök',
@@ -48,7 +48,7 @@ export const TEKSTIT = {
     },
     en: {
         nappi: 'Measure',
-        kuvaus: 'Distance and area on the map or on foot',
+        kuvaus: 'Distance and area on the map or on foot.',
         otsikko: 'Measure on the map',
         sulje: 'Close',
         kokeilu: 'Trial',

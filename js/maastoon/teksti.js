@@ -4,7 +4,7 @@ import { pick } from '../i18n.js';
 export const TEKSTIT = {
     fi: {
         nappi: 'Ilman verkkoa',
-        kuvaus: 'Kiinteistön kartta ja tiedot laitteelle maastoon',
+        kuvaus: 'Kiinteistön kartta ja tiedot laitteelle maastoon.',
         otsikko: 'Maastoon ilman verkkoa',
         sulje: 'Sulje',
         kokeilu: 'Kokeilu',
@@ -50,7 +50,7 @@ export const TEKSTIT = {
     },
     sv: {
         nappi: 'Utan nät',
-        kuvaus: 'Fastighetens karta och uppgifter till enheten för terrängen',
+        kuvaus: 'Fastighetens karta och uppgifter till enheten för terrängen.',
         otsikko: 'Till terrängen utan nät',
         sulje: 'Stäng',
         kokeilu: 'Försök',
@@ -96,7 +96,7 @@ export const TEKSTIT = {
     },
     en: {
         nappi: 'Offline',
-        kuvaus: 'Property map and data on the device for the field',
+        kuvaus: 'Property map and data on the device for the field.',
         otsikko: 'Offline in the field',
         sulje: 'Close',
         kokeilu: 'Trial',

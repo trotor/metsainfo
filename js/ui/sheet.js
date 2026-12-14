@@ -85,6 +85,7 @@ export function createSheet(panelEl, { win = window, doc = document, onChange, s
         panelEl.style.removeProperty('--sheet-height');
         root.style.removeProperty('--sheet-offset');
         root.style.removeProperty('--sheet-top');
+        root.classList.remove('sheet-full');
     }
 
     function apply() {
@@ -103,6 +104,9 @@ export function createSheet(panelEl, { win = window, doc = document, onChange, s
             root.style.setProperty('--sheet-offset', isHidden() ? '0px' : `${h}px`);
             root.style.removeProperty('--sheet-top');
         }
+        // Puhelimessa täysi paneeli peittää kartan: alakontrollit (attribuutio)
+        // jäisivät muuten näkyviin hakukentän ja paneelin väliin
+        root.classList.toggle('sheet-full', !tablet && !isHidden() && snap === 'full');
     }
 
     function recompute() {

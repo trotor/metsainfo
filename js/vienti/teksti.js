@@ -4,7 +4,7 @@ import { pick } from '../i18n.js';
 export const TEKSTIT = {
     fi: {
         nappi: 'Vie tiedostoksi',
-        kuvaus: 'Rajat, kuviot ja huomiot GPX-, KML- tai GeoJSON-tiedostona',
+        kuvaus: 'Rajat, kuviot ja huomiot GPX-, KML- tai GeoJSON-tiedostona.',
         otsikko: 'Vie tiedostoksi',
         sulje: 'Sulje',
         kokeilu: 'Kokeilu',
@@ -30,7 +30,7 @@ export const TEKSTIT = {
     },
     sv: {
         nappi: 'Exportera till fil',
-        kuvaus: 'Gränser, figurer och observationer som GPX-, KML- eller GeoJSON-fil',
+        kuvaus: 'Gränser, figurer och observationer som GPX-, KML- eller GeoJSON-fil.',
         otsikko: 'Exportera till fil',
         sulje: 'Stäng',
         kokeilu: 'Försök',
@@ -56,7 +56,7 @@ export const TEKSTIT = {
     },
     en: {
         nappi: 'Export to file',
-        kuvaus: 'Boundaries, stands and notes as a GPX, KML or GeoJSON file',
+        kuvaus: 'Boundaries, stands and notes as a GPX, KML or GeoJSON file.',
         otsikko: 'Export to file',
         sulje: 'Close',
         kokeilu: 'Trial',

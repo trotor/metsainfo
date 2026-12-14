@@ -50,7 +50,9 @@ export function startHiili() {
         if (!content?.isConnected) return;
         content.querySelectorAll('.hiili-laatikko, .hi-lisa').forEach(el => el.remove());
         if (!ctx.features?.length) return;
-        const anchor = content.querySelector('.parcel-section');
+        // Puuston ydintietojen jälkeen (Tero 14.12.2026: ennen ensimmäisenä)
+        const puusto = content.querySelectorAll('.summary-section.group-puusto');
+        const anchor = puusto[puusto.length - 1] ?? content.querySelector('.parcel-section');
         if (!anchor) return;
         const box = document.createElement('section');
         box.className = 'summary-section hiili-laatikko';

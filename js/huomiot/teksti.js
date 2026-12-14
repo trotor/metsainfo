@@ -6,7 +6,7 @@ import { pick } from '../i18n.js';
 
 const fi = {
     nappi: 'Huomiot',
-    kuvaus: 'Tallenna huomio tarkkaan paikkaan kartalle',
+    kuvaus: 'Tallenna huomio tarkkaan paikkaan kartalle.',
     otsikko: 'Huomiot',
     sulje: 'Sulje',
     kokeilu: 'Kokeilu',
@@ -61,7 +61,7 @@ const fi = {
 
 const sv = {
     nappi: 'Observationer',
-    kuvaus: 'Spara en observation på en exakt plats på kartan',
+    kuvaus: 'Spara en observation på en exakt plats på kartan.',
     otsikko: 'Observationer',
     sulje: 'Stäng',
     kokeilu: 'Försök',
@@ -116,7 +116,7 @@ const sv = {
 
 const en = {
     nappi: 'Notes',
-    kuvaus: 'Save a note at an exact spot on the map',
+    kuvaus: 'Save a note at an exact spot on the map.',
     otsikko: 'Notes',
     sulje: 'Close',
     kokeilu: 'Trial',

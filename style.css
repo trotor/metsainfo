@@ -1724,6 +1724,11 @@ h3 .info-tip-icon {
         bottom: var(--sheet-offset, 0px);
     }
 
+    /* Täysi paneeli peittää kartan: attribuutio ei jää haun alle (sheet.js) */
+    .sheet-full .leaflet-bottom {
+        visibility: hidden;
+    }
+
     /* Värivalinnat ja selitteet nauhana paneelin yllä */
     #map-strip {
         display: grid;

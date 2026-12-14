@@ -4,7 +4,7 @@ import { pick } from '../i18n.js';
 export const TEKSTIT = {
     fi: {
         nappi: 'Vie perille',
-        kuvaus: 'Suunta ja matka huomioon, kuvioon tai kartan kohtaan',
+        kuvaus: 'Suunta ja matka huomioon, kuvioon tai kartan kohtaan.',
         otsikko: 'Vie perille',
         sulje: 'Sulje',
         kokeilu: 'Kokeilu',
@@ -27,7 +27,7 @@ export const TEKSTIT = {
     },
     sv: {
         nappi: 'Visa vägen',
-        kuvaus: 'Riktning och avstånd till en observation, figur eller plats på kartan',
+        kuvaus: 'Riktning och avstånd till en observation, figur eller plats på kartan.',
         otsikko: 'Visa vägen',
         sulje: 'Stäng',
         kokeilu: 'Försök',
@@ -50,7 +50,7 @@ export const TEKSTIT = {
     },
     en: {
         nappi: 'Guide me there',
-        kuvaus: 'Direction and distance to a note, stand or spot on the map',
+        kuvaus: 'Direction and distance to a note, stand or spot on the map.',
         otsikko: 'Guide me there',
         sulje: 'Close',
         kokeilu: 'Trial',

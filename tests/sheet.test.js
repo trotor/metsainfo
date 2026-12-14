@@ -80,6 +80,7 @@ describe('createSheet', () => {
         tablet = false;
         win.innerHeight = 844;
         document.documentElement.removeAttribute('style');
+        document.documentElement.classList.remove('sheet-full');
         document.body.innerHTML = '<div id="search-control"></div><div id="info-panel"></div>';
         document.getElementById('search-control').getBoundingClientRect = () => ({ bottom: 64 });
         panel = document.getElementById('info-panel');
@@ -91,6 +92,26 @@ describe('createSheet', () => {
         expect(panel.dataset.snap).toBe('half');
         expect(panel.style.getPropertyValue('--sheet-height')).toBe('422px');
         expect(document.documentElement.style.getPropertyValue('--sheet-offset')).toBe('422px');
+    });
+
+    it('puhelimessa täysi paneeli piilottaa karttakontrollit (attribuutio ei vilku haun alla)', () => {
+        const sheet = createSheet(panel, { win, doc: document, safeBottom: () => 34 });
+        sheet.setSnap('full');
+        expect(document.documentElement.classList.contains('sheet-full')).toBe(true);
+        sheet.setSnap('half');
+        expect(document.documentElement.classList.contains('sheet-full')).toBe(false);
+        sheet.setSnap('full');
+        mobile = false;
+        sheet.recompute();
+        expect(document.documentElement.classList.contains('sheet-full')).toBe(false);
+    });
+
+    it('tabletissa täysi paneeli ei piilota karttakontrolleja', () => {
+        tablet = true;
+        win.innerHeight = 1180;
+        const sheet = createSheet(panel, { win, doc: document, safeBottom: () => 20 });
+        sheet.setSnap('full');
+        expect(document.documentElement.classList.contains('sheet-full')).toBe(false);
     });
 
     it('createSheet removes inline sizing on desktop', () => {
