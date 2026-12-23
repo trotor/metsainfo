@@ -58,3 +58,18 @@ test('päivitysilmoitus: näkyy, Myöhemmin piilottaa saman version', async ({ p
     await page.waitForTimeout(5500);
     await expect(kortti).toHaveCount(0);
 });
+
+test('Palaute ja ideat avaa Inetorin lomakkeen uuteen välilehteen ilman kiinteistötunnusta', async ({ page, context }) => {
+    await context.route('https://inetor.fi/**', r => r.fulfill({ contentType: 'text/html', body: '<title>Palaute</title>' }));
+    await page.goto('./');
+    await expect(page.locator('.stand-header').first()).toBeAttached();
+    await page.locator('[aria-label="Valikko"]:visible').first().click();
+    const [lomake] = await Promise.all([
+        context.waitForEvent('page'),
+        page.getByRole('menuitem', { name: 'Palaute ja ideat' }).click()
+    ]);
+    await lomake.waitForLoadState();
+    const url = new URL(lomake.url());
+    expect(url.origin + url.pathname).toBe('https://inetor.fi/feedback/');
+    expect(Object.fromEntries(url.searchParams)).toEqual({ app: 'metsainfo', v: expect.stringMatching(/^\d+\.\d+\.\d+$/), p: 'web', lang: 'fi' });
+});
