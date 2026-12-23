@@ -1,2 +1,2 @@
 Uutta versiossa 4.4.0:
-• Palaute ja ideat: valikosta ☰ voit nyt lähettää meille idean, toiveen tai kertoa, jos jokin ei toimi. Lomake avautuu selaimeen, ja luemme jokaisen viestin.
+• Palaute ja ideat: oikean yläkulman valikosta voit nyt lähettää meille idean, toiveen tai kertoa, jos jokin ei toimi. Lomake avautuu selaimeen, ja luemme jokaisen viestin.
