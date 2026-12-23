@@ -149,9 +149,9 @@ ul.tk-ohje { padding-left: 0; }
     /* Aktiivisen työkalun siru hakupalkin viereen, ei paneelin päälle */
     .tyokalu-siru {
         top: calc(14px + env(safe-area-inset-top));
-        left: calc(var(--tablet-panel-right) + 16px);
+        left: calc(var(--map-left) + 16px);
         transform: none;
-        max-width: calc(100% - var(--tablet-panel-right) - 90px);
+        max-width: calc(100% - var(--map-left) - 90px);
     }
     /* Tabletissa siru on paneelin vieressä: näkyy myös, kun paneeli on auki */
     body:has(#info-panel[data-snap="full"]:not(.hidden)) .tyokalu-siru:not([hidden]) { display: flex; }

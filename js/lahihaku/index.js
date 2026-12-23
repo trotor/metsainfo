@@ -20,7 +20,8 @@ import { on, emit, has, VIESTIT } from '../vayla.js';
 import { pointInside } from '../kuviotieto.js';
 import { standCentroid } from '../data.js';
 import { latLonTo3067 } from '../location/logic.js';
-import { isMobileLayout } from '../ui/layout.js';
+import { isMobileLayout, isWideLayout } from '../ui/layout.js';
+import { mapLeftEdge } from '../ui/panel.js';
 import { onPositionChange, requestLocation, releaseFollow } from '../ui/location-ui.js';
 import { createCard, cardHeader } from '../ui/kortti.js';
 import { registerTool } from '../ui/tyokalut.js';
@@ -91,6 +92,7 @@ export function startLahihaku() {
 
     // Kortti peittää kartan oikean reunan (työpöytä) tai alaosan (mobiili)
     function cardPadding() {
+        if (isWideLayout()) return { paddingTopLeft: [mapLeftEdge() + 16, 16], paddingBottomRight: [16, 16] };
         const r = card.el.getBoundingClientRect();
         return isMobileLayout()
             ? { paddingTopLeft: [16, 16], paddingBottomRight: [16, r.height + 16] }

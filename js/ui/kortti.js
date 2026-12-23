@@ -11,7 +11,7 @@ import { registerBackStep } from './back.js';
 import { myohemminMaksullinen } from '../features.js';
 import { T } from './teksti.js';
 
-const OPEN_EVENT = 'metsainfo:kortti-auki';
+export const CARD_OPEN_EVENT = 'metsainfo:kortti-auki';
 
 let stripWatched = false;
 
@@ -51,14 +51,14 @@ export function createCard({ id, label, className = '', onClose, notifyHidden = 
         get isOpen() { return !el.hidden; },
         open() {
             el.hidden = false;
-            document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id }));
+            document.dispatchEvent(new CustomEvent(CARD_OPEN_EVENT, { detail: id }));
         },
         close() {
             el.hidden = true;
         }
     };
 
-    document.addEventListener(OPEN_EVENT, (e) => {
+    document.addEventListener(CARD_OPEN_EVENT, (e) => {
         if (e.detail !== id && (notifyHidden || !el.hidden)) onClose?.();
     });
     // Androidin takaisin-painike sulkee auki olevan kortin sen omalla sulkupainikkeella

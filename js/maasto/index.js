@@ -11,7 +11,8 @@ import { formatNumber } from '../utils.js';
 import { locale } from '../i18n.js';
 import { latLonTo3067 } from '../location/logic.js';
 import { coordsEPSG3067ToLatLng } from '../utils.js';
-import { isMobileLayout } from '../ui/layout.js';
+import { isMobileLayout, isWideLayout } from '../ui/layout.js';
+import { mapLeftEdge } from '../ui/panel.js';
 import { onPositionChange, requestLocation, releaseFollow } from '../ui/location-ui.js';
 import { tip, initTips } from '../ui/tips.js';
 import { tileKey, neighbourKeys, tileCache } from '../rest2.js';
@@ -128,6 +129,7 @@ export function startMaasto() {
     function viewCenter() {
         const size = state.map.getSize();
         if (!ui.open) return L.point(size.x / 2, size.y / 2);
+        if (isWideLayout()) return L.point((mapLeftEdge() + size.x) / 2, size.y / 2); // kortti paneelin vieressä (#47)
         if (isMobileLayout()) {
             const visibleBottom = size.y - window.innerHeight * CARD_MAX_VH;
             return L.point(size.x / 2, Math.max(40, (SEARCH_BAR + visibleBottom) / 2));

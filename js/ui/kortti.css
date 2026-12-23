@@ -111,6 +111,25 @@
     }
 }
 
+/* Leveässä (WIDE_QUERY, #47) kortti on paneelin vieressä toisessa palstassa,
+   kuvion tietojen päällä, eikä peitä karttaa */
+@media (pointer: coarse) and (min-width: 1080px) {
+    .kortti {
+        top: var(--sheet-top, calc(env(safe-area-inset-top) + 72px));
+        bottom: auto;
+        left: var(--side-left);
+        right: auto;
+        width: var(--side-w);
+        max-width: none;
+        max-height: calc(100dvh - var(--sheet-top, 72px) - env(safe-area-inset-bottom) - 8px);
+    }
+    /* Kuvion tiedot eivät jää näkyviin matalan kortin alta */
+    body:has(.kortti:not([hidden])) .stand-details,
+    body:has(.kortti:not([hidden])) .tab-panel[data-tab="arvio"] {
+        visibility: hidden;
+    }
+}
+
 /*
  * Työpöydällä tietopaneeli on kartan vasemmassa reunassa ja peitti vasemman
  * reunan karttapainikkeet (myös kokeilujen). Kokeilubuildissa painikkeet

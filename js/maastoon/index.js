@@ -26,7 +26,8 @@ import { registerTool } from '../ui/tyokalut.js';
 import { addHelpSection } from '../ui/ohje-osiot.js';
 import { showPaywall } from '../ui/estimate.js';
 import { mapFitOptions } from '../ui/panel.js';
-import { isMobileLayout, topInset } from '../ui/layout.js';
+import { isMobileLayout, isWideLayout, topInset } from '../ui/layout.js';
+import { mapLeftEdge } from '../ui/panel.js';
 import {
     TASOT, RUUTU_PX, ALUE_KOOT, nelio, sopivaZoom, laajenna, valit, ruutuAvaimet, avaimesta, ruutuUrl, ylempi, kattaa,
     arvio, liianIso, poistettavat, muotoileKoko, lataa, TilaLoppui, onTilaVirhe
@@ -110,7 +111,9 @@ export function startMaastoon() {
     function vapaaAlue() {
         const mr = state.map.getContainer().getBoundingClientRect();
         let r = { left: 0, top: isMobileLayout() ? Math.max(0, topInset() - mr.top) : 0, right: mr.width, bottom: mr.height };
-        if (card.isOpen) {
+        if (isWideLayout()) {
+            r.left = Math.max(0, mapLeftEdge() - mr.left); // kortti on paneelin vieressä (#47)
+        } else if (card.isOpen) {
             const k = card.el.getBoundingClientRect();
             const ylla = { ...r, bottom: Math.max(r.top, Math.min(r.bottom, k.top - mr.top)) };
             const vasen = { ...r, right: Math.max(r.left, Math.min(r.right, k.left - mr.left)) };

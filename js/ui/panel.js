@@ -4,11 +4,12 @@
  */
 
 import { T } from './teksti.js';
-import { isMobileLayout, isTabletLayout, onLayoutChange, topInset, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, revealOnResize, revealTarget } from './layout.js';
+import { isMobileLayout, isTabletLayout, isWideLayout, onLayoutChange, topInset, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, revealOnResize, revealTarget, coveredBySide } from './layout.js';
 import { createSheet, resolveRelease, nextSnapOnTap, TAP_THRESHOLD } from './sheet.js';
 import { copyParcelLink, downloadCSV } from './actions.js';
 import { initTips } from './tips.js';
 import * as state from '../state.js';
+import { CARD_OPEN_EVENT } from './kortti.js';
 
 let sheet = null;
 let panelEl = null;
@@ -28,6 +29,7 @@ export function setActiveTab(name) {
     content.querySelectorAll('.tabbar [data-tab]').forEach(btn => {
         btn.setAttribute('aria-selected', btn.dataset.tab === tab ? 'true' : 'false');
     });
+    sideChanged();
 }
 
 export function getActiveTab() {
@@ -61,7 +63,7 @@ export function mapFitOptions(extra = {}, { newSelection = false } = {}) {
                 tablet: true,
                 topInset: topInset(),
                 open: newSelection || shown ? open : undefined,
-                panelRight: tabletPanelRight(),
+                panelRight: mapLeftEdge() || tabletPanelRight(),
                 collapsedBottom: sheet ? sheet.collapsedBottom() : 0
             }),
             ...extra
@@ -86,20 +88,61 @@ function tabletPanelRight() {
 }
 
 /**
+ * Leveän asettelun toinen palsta (#47): avatun kuvion tiedot, hinta-arvio tai
+ * kortti. CSS sijoittaa ne (style.css, kortti.css); tässä vain mitataan.
+ */
+const SIDE = '#info-content[data-active-tab="stands"] .stand-item.expanded .stand-details, #info-content[data-active-tab="arvio"] .tab-panel[data-tab="arvio"], .kortti:not([hidden])';
+
+/** Kartan vapaan alueen vasen reuna tablettiasettelussa: paneelin ja toisen palstan oikea reuna. */
+export function mapLeftEdge() {
+    if (!isTabletLayout()) return 0;
+    const open = panelEl && !panelEl.classList.contains('hidden') && sheet?.getSnap() !== 'peek';
+    let right = open ? tabletPanelRight() : 0;
+    if (isWideLayout()) {
+        document.querySelectorAll(SIDE).forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.width) right = Math.max(right, Math.round(r.right));
+        });
+    }
+    return right;
+}
+
+let sideLeft = 0;
+let sideQueued = false;
+/** Toinen palsta aukesi tai sulkeutui: kohde näkyviin, jos se jäi palstan alle. */
+export function sideChanged() {
+    if (sideQueued || !isWideLayout()) return;
+    sideQueued = true;
+    requestAnimationFrame(() => {
+        sideQueued = false;
+        const prev = sideLeft;
+        sideLeft = mapLeftEdge();
+        const box = targetBox();
+        if (box && coveredBySide(box, state.map.getSize(), prev, sideLeft)) scheduleReveal();
+    });
+}
+
+/** Korostetun kuvion tai kiinteistön laatikko kartan pikseleinä, tai null. */
+function targetBox() {
+    const map = state.map;
+    const layer = revealTarget(state.highlightedStandLayer, state.selectedParcelLayer);
+    if (!map || !layer) return null;
+    const bounds = layer.getBounds();
+    const a = map.latLngToContainerPoint(bounds.getNorthWest());
+    const b = map.latLngToContainerPoint(bounds.getSouthEast());
+    return { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), right: Math.max(a.x, b.x), bottom: Math.max(a.y, b.y) };
+}
+
+/**
  * Siirtää korostetun kuvion tai valitun kiinteistön näkyvälle alueelle, jos
  * paneeli peittää sen tai se on näkymän ulkopuolella. Zoomiin ei kosketa,
  * jotta käyttäjän oma zoomaus säilyy.
  */
 function revealIfCovered() {
-    const map = state.map;
-    const layer = revealTarget(state.highlightedStandLayer, state.selectedParcelLayer);
-    if (!map || !layer || panelEl.classList.contains('hidden')) return;
-    const bounds = layer.getBounds();
-    const a = map.latLngToContainerPoint(bounds.getNorthWest());
-    const b = map.latLngToContainerPoint(bounds.getSouthEast());
-    const box = { left: Math.min(a.x, b.x), top: Math.min(a.y, b.y), right: Math.max(a.x, b.x), bottom: Math.max(a.y, b.y) };
-    const [dx, dy] = panIntoView(box, map.getSize(), mapFitOptions());
-    if (dx || dy) map.panBy([dx, dy]);
+    const box = targetBox();
+    if (!box || panelEl.classList.contains('hidden')) return;
+    const [dx, dy] = panIntoView(box, state.map.getSize(), mapFitOptions());
+    if (dx || dy) state.map.panBy([dx, dy]);
 }
 
 let revealTimer = null;
@@ -123,10 +166,7 @@ export function revealSelection() {
  */
 export function visibleOffset() {
     if (!isMobileLayout()) return [0, 0];
-    if (isTabletLayout()) {
-        const open = panelEl && !panelEl.classList.contains('hidden') && sheet?.getSnap() !== 'peek';
-        return tabletCenterOffset(open ? tabletPanelRight() : 0, topInset());
-    }
+    if (isTabletLayout()) return tabletCenterOffset(mapLeftEdge(), topInset());
     return visibleCenterOffset(sheet ? sheet.targetHeight() : 0, topInset());
 }
 
@@ -282,6 +322,7 @@ export function initPanel({ onClearSelection }) {
         if (zoom && zoom.getPosition() !== corner) zoom.setPosition(corner);
     };
     placeZoom(isMobileLayout());
+    document.addEventListener(CARD_OPEN_EVENT, sideChanged);
 
     let wasTablet = isTabletLayout();
     onLayoutChange((mobile, tablet) => {

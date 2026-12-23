@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MOBILE_QUERY, TABLET_QUERY, MOBILE_WIDE_QUERY, isMobileLayout, isTabletLayout, onLayoutChange, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, topInset, revealOnResize, revealTarget } from '../js/ui/layout.js';
+import { MOBILE_QUERY, TABLET_QUERY, MOBILE_WIDE_QUERY, WIDE_QUERY, BOOK_QUERY, isMobileLayout, isTabletLayout, isWideLayout, coveredBySide, onLayoutChange, fitPadding, panIntoView, visibleCenterOffset, tabletCenterOffset, topInset, revealOnResize, revealTarget } from '../js/ui/layout.js';
 
 const fakeWin = (matches) => ({
     matchMedia: (q) => ({ matches, media: q, addEventListener() {}, removeEventListener() {} })
@@ -27,7 +27,7 @@ describe('layout', () => {
             const css = readFileSync(file, 'utf8');
             const queries = [...css.matchAll(/@media ([^{]*pointer: coarse[^{]*)\{/g)].map(m => m[1].trim());
             expect(queries.length, file).toBeGreaterThan(0);
-            for (const q of queries) expect([MOBILE_QUERY, TABLET_QUERY, MOBILE_WIDE_QUERY], `${file}: ${q}`).toContain(q);
+            for (const q of queries) expect([MOBILE_QUERY, TABLET_QUERY, MOBILE_WIDE_QUERY, WIDE_QUERY, BOOK_QUERY], `${file}: ${q}`).toContain(q);
         }
         expect(readFileSync('style.css', 'utf8')).toContain(`@media ${TABLET_QUERY} {`);
     });
@@ -47,7 +47,7 @@ describe('layout', () => {
         };
         const calls = [];
         onLayoutChange((mobile, tablet) => calls.push([mobile, tablet]), win);
-        expect(listeners).toHaveLength(2);
+        expect(listeners).toHaveLength(3); // mobiili, tabletti, leveä
         listeners[1]();
         expect(calls).toEqual([[true, false]]);
     });
@@ -146,5 +146,46 @@ describe('layout', () => {
             expect(revealTarget(null, null)).toBe(null);
             expect(revealTarget(layer(false), layer(false))).toBe(null);
         });
+    });
+});
+
+describe('leveä asettelu (#47)', () => {
+    // Pieni mediakyselyn tulkki: pilkku = tai, and = ja
+    const osuu = (q, w, h) => q.split(',').some(osa => [...osa.matchAll(/\(([a-z-]+): ([a-z0-9]+)\)/g)].every(([, k, v]) => ({
+        pointer: v === 'coarse',
+        'min-width': w >= parseInt(v), 'max-width': w <= parseInt(v),
+        'min-height': h >= parseInt(v), 'max-height': h <= parseInt(v)
+    })[k]));
+
+    it.each([
+        ['iPad mini vaaka', 1133, 744, true, false],
+        ['iPad Air vaaka', 1180, 820, true, false],
+        ['iPad Pro 13 vaaka', 1376, 1032, true, false],
+        ['Android-tabletti, näppäimistö auki', 1280, 400, true, false],
+        ['iPad Pro 13 pysty', 1032, 1376, false, false],
+        ['iPad Air pysty', 820, 1180, false, false],
+        ['Duo avattu vaaka', 951, 669, false, true],
+        ['Duo avattu pysty', 669, 951, false, false],
+        ['iso puhelin vaaka', 956, 440, false, false]
+    ])('%s', (_, w, h, levea, kirja) => {
+        expect(osuu(WIDE_QUERY, w, h)).toBe(levea);
+        expect(osuu(BOOK_QUERY, w, h)).toBe(kirja);
+        // Molemmat ovat aina osa tablettiasettelua
+        if (levea || kirja) expect(osuu(TABLET_QUERY, w, h)).toBe(true);
+    });
+
+    it('isWideLayout käyttää WIDE_QUERYä', () => {
+        expect(isWideLayout({ matchMedia: (q) => ({ matches: q === WIDE_QUERY }) })).toBe(true);
+        expect(isWideLayout({})).toBe(false);
+    });
+
+    it('coveredBySide: vain näkyvissä ollut ja alle jäänyt kohde siirretään', () => {
+        const size = { x: 1180, y: 820 };
+        const box = { left: 500, right: 700, top: 300, bottom: 500 };
+        expect(coveredBySide(box, size, 368, 720)).toBe(true);
+        expect(coveredBySide(box, size, 720, 368)).toBe(false); // palsta sulkeutui
+        expect(coveredBySide({ ...box, left: 800, right: 900 }, size, 368, 720)).toBe(false); // ei peitossa
+        expect(coveredBySide({ ...box, left: 1300, right: 1500 }, size, 368, 720)).toBe(false); // vieritetty pois
+        expect(coveredBySide({ ...box, top: -500, bottom: -300 }, size, 368, 720)).toBe(false);
     });
 });

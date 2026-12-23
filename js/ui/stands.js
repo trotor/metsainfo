@@ -8,8 +8,8 @@ import { T } from './teksti.js';
 import * as state from '../state.js';
 import { formatNumber, getGeometryBounds3067 } from '../utils.js';
 import { tip } from './tips.js';
-import { isMobileLayout } from './layout.js';
-import { setActiveTab, getSheet, mapFitOptions, visibleOffset } from './panel.js';
+import { isMobileLayout, isWideLayout, onLayoutChange } from './layout.js';
+import { setActiveTab, getSheet, mapFitOptions, visibleOffset, sideChanged } from './panel.js';
 
 /**
  * Highlight a single stand on the map
@@ -87,11 +87,8 @@ export function openStand(index, { win = window } = {}) {
         sheet.setSnap('half');
     }
 
-    document.querySelectorAll('.stand-item.expanded').forEach(other => {
-        if (other === item) return;
-        other.classList.remove('expanded');
-        other.querySelector('.stand-toggle').textContent = '▼';
-    });
+    collapseOthers(item);
+    if (isWideLayout(win)) addSideHead(item);
     item.classList.add('expanded');
     item.querySelector('.stand-toggle').textContent = '▲';
 
@@ -100,20 +97,72 @@ export function openStand(index, { win = window } = {}) {
     return true;
 }
 
+function collapseOthers(item) {
+    document.querySelectorAll('.stand-item.expanded').forEach(other => {
+        if (other === item) return;
+        other.classList.remove('expanded');
+        other.querySelector('.stand-toggle').textContent = '▼';
+    });
+}
+
+/**
+ * Leveässä asettelussa kuvion tiedot ovat listan vieressä omassa palstassaan
+ * (#47), joten palsta tarvitsee otsikon ja sulkupainikkeen. Muissa
+ * asetteluissa ja tulosteessa otsikko on piilossa (style.css).
+ */
+function addSideHead(item) {
+    const details = item.querySelector('.stand-details');
+    if (!details || details.querySelector('.stand-side-head')) return;
+    const head = document.createElement('div');
+    head.className = 'stand-side-head';
+    const title = document.createElement('strong');
+    title.textContent = [item.querySelector('.stand-number'), item.querySelector('.stand-species')]
+        .map(el => el?.textContent.trim()).filter(t => t && t !== '-').join(' · ');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', document.getElementById('close-panel')?.getAttribute('aria-label') || 'Sulje');
+    btn.textContent = '×';
+    btn.addEventListener('click', () => item.querySelector('.stand-header').click());
+    head.append(title, btn);
+    details.append(head); // CSS nostaa ylimmäksi (order); alussa se rikkoisi :first-child-tyylit
+}
+
+let wideWatched = false;
+/** Toiseen palstaan mahtuu yksi kuvio: asettelun vaihtuessa muut suljetaan. */
+function watchWide() {
+    if (wideWatched) return;
+    wideWatched = true;
+    onLayoutChange(() => {
+        if (!isWideLayout()) return;
+        const open = [...document.querySelectorAll('.stand-item.expanded')];
+        const keep = open.find(el => Number(el.dataset.index) === state.selectedStandIndex) || open[open.length - 1];
+        if (!keep) return;
+        collapseOthers(keep);
+        addSideHead(keep);
+    });
+}
+
 /**
  * Attach event listeners for stand items
  */
 export function attachStandEventListeners(root = document) {
+    watchWide();
     root.querySelectorAll('.stand-item').forEach(item => {
         const header = item.querySelector('.stand-header');
         const toggle = item.querySelector('.stand-toggle');
         const index = parseInt(item.dataset.index);
 
-        header.addEventListener('click', () => {
+        const toggleStand = () => {
             const isExpanded = item.classList.toggle('expanded');
             toggle.textContent = isExpanded ? '▲' : '▼';
+            if (isExpanded && isWideLayout()) {
+                collapseOthers(item);
+                addSideHead(item);
+            }
             highlightStand(index, isExpanded);
-        });
+            sideChanged();
+        };
+        header.addEventListener('click', toggleStand);
     });
 }
 

@@ -19,7 +19,8 @@ import { locale } from '../i18n.js';
 import { isUnlocked, kokeiluMerkki } from '../features.js';
 import { purchases } from '../platform/purchases.js';
 import { isStale } from '../location/logic.js';
-import { isMobileLayout } from '../ui/layout.js';
+import { isMobileLayout, isWideLayout } from '../ui/layout.js';
+import { mapLeftEdge } from '../ui/panel.js';
 import { showToast, onPositionChange, requestLocation } from '../ui/location-ui.js';
 import { createCard, cardHeader } from '../ui/kortti.js';
 import { registerTool } from '../ui/tyokalut.js';
@@ -107,6 +108,12 @@ export function startHuomiot() {
         if (!isMobileLayout()) return;
         const map = state.map;
         const at = map.latLngToContainerPoint(coordsEPSG3067ToLatLng(point));
+        if (isWideLayout()) {
+            // Kortti on paneelin vieressä (#47): piste näkyvän kartan keskelle
+            const size = map.getSize();
+            map.panBy([at.x - (mapLeftEdge() + size.x) / 2, at.y - size.y / 2], { animate: true });
+            return;
+        }
         map.panBy([0, at.y - map.getSize().y * 0.22], { animate: true });
     }
 

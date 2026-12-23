@@ -5,6 +5,10 @@
  * - mobiili: kapea näyttö tai mikä tahansa kosketusnäyttö (MOBILE_QUERY)
  * - tabletti: mobiilin tyylit, mutta alapaneelin tilalla sivupaneeli
  *   (TABLET_QUERY, osa mobiilia): iPadit, avattu Duo vaakatasossa
+ *   - leveä (WIDE_QUERY, osa tablettia, #47): iPadit vaakatasossa; paneelin
+ *     viereen aukeaa toinen palsta (kuvion tiedot, hinta-arvio, kortti)
+ *   - kirja (BOOK_QUERY, osa tablettia): avattu Duo vaakatasossa; paneeli ja
+ *     kartta puoliksi, jotta saranan kohdalla ei ole painikkeita
  * - työpöytä: kaikki muu (hiiri, yli 768 px)
  *
  * Kyselyt ovat samat merkkijonot kuin CSS:n mediakyselyissä (style.css ja
@@ -18,6 +22,11 @@ export const TABLET_QUERY = '(pointer: coarse) and (min-width: 700px) and (min-h
 /** Leveä kosketusnäyttö alle tablettirajan (Duo avattuna pystyssä): alapaneeli rajataan */
 export const MOBILE_WIDE_QUERY = '(pointer: coarse) and (min-width: 600px) and (max-width: 699px) and (min-height: 501px)';
 
+/** Tilaa kahdelle palstalle ja kartalle. Ei korkeusehtoa (Androidin näppäimistö). */
+export const WIDE_QUERY = '(pointer: coarse) and (min-width: 1080px)';
+/** Avattu Duo vaakatasossa (951 × 669). WebView ei kerro saranaa, joten jako on näkymän puolivälissä. */
+export const BOOK_QUERY = '(pointer: coarse) and (min-width: 900px) and (max-width: 1079px) and (min-height: 501px) and (max-height: 700px)';
+
 const matches = (win, query) => Boolean(win && typeof win.matchMedia === 'function' && win.matchMedia(query).matches);
 
 export function isMobileLayout(win = window) {
@@ -28,10 +37,14 @@ export function isTabletLayout(win = window) {
     return matches(win, TABLET_QUERY);
 }
 
-/** cb(mobile, tablet) kutsutaan, kun mobiili- tai tablettiasettelu vaihtuu. */
+export function isWideLayout(win = window) {
+    return matches(win, WIDE_QUERY);
+}
+
+/** cb(mobile, tablet) kutsutaan, kun mobiili-, tabletti- tai leveä asettelu vaihtuu. */
 export function onLayoutChange(cb, win = window) {
     if (!win || typeof win.matchMedia !== 'function') return () => {};
-    const mqls = [MOBILE_QUERY, TABLET_QUERY].map(q => win.matchMedia(q));
+    const mqls = [MOBILE_QUERY, TABLET_QUERY, WIDE_QUERY].map(q => win.matchMedia(q));
     const handler = () => cb(isMobileLayout(win), isTabletLayout(win));
     mqls.forEach(m => m.addEventListener('change', handler));
     return () => mqls.forEach(m => m.removeEventListener('change', handler));
@@ -94,6 +107,18 @@ export function panIntoView(box, size, pad) {
         return 0;
     };
     return [axis(box.left, box.right, l, size.x - r), axis(box.top, box.bottom, t, size.y - b)];
+}
+
+/**
+ * Siirretäänkö kohdetta, kun toinen palsta aukeaa (#47): vain jos kohteen
+ * keskikohta oli näkyvissä ja jäi palstan alle. Muualle vieritetty kartta
+ * pysyy paikallaan.
+ */
+export function coveredBySide(box, size, prevLeft, left) {
+    if (left <= prevLeft) return false;
+    const x = (box.left + box.right) / 2;
+    const y = (box.top + box.bottom) / 2;
+    return x >= prevLeft && x <= size.x && y >= 0 && y <= size.y && box.left < left;
 }
 
 /**
