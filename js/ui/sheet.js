@@ -85,6 +85,7 @@ export function createSheet(panelEl, { win = window, doc = document, onChange, s
         panelEl.style.removeProperty('--sheet-height');
         root.style.removeProperty('--sheet-offset');
         root.style.removeProperty('--sheet-top');
+        root.style.removeProperty('--card-top');
         root.classList.remove('sheet-full');
     }
 
@@ -100,9 +101,12 @@ export function createSheet(panelEl, { win = window, doc = document, onChange, s
             // Sivupaneeli ei peitä alareunaa: alakontrollit ja värinauha pysyvät alhaalla
             root.style.setProperty('--sheet-offset', '0px');
             root.style.setProperty('--sheet-top', `${panelTop}px`);
+            // Leveässä kortti nousee vasempaan palstaan, kun paneeli on piilossa tai pienennetty (#47)
+            root.style.setProperty('--card-top', `${isHidden() ? panelTop : panelTop + heights.peek + TABLET_GAP}px`);
         } else {
             root.style.setProperty('--sheet-offset', isHidden() ? '0px' : `${h}px`);
             root.style.removeProperty('--sheet-top');
+            root.style.removeProperty('--card-top');
         }
         // Puhelimessa täysi paneeli peittää kartan: alakontrollit (attribuutio)
         // jäisivät muuten näkyviin hakukentän ja paneelin väliin

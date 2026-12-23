@@ -123,6 +123,10 @@
         max-width: none;
         max-height: calc(100dvh - var(--sheet-top, 72px) - env(safe-area-inset-bottom) - 8px);
     }
+    :root:has(#info-panel:is(.hidden, [data-snap="peek"])) .kortti {
+        top: var(--card-top, 72px);
+        max-height: calc(100dvh - var(--card-top, 72px) - env(safe-area-inset-bottom) - 8px);
+    }
     /* Kuvion tiedot eivät jää näkyviin matalan kortin alta */
     body:has(.kortti:not([hidden])) .stand-details,
     body:has(.kortti:not([hidden])) .tab-panel[data-tab="arvio"] {

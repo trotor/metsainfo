@@ -9,7 +9,7 @@ import { createSheet, resolveRelease, nextSnapOnTap, TAP_THRESHOLD } from './she
 import { copyParcelLink, downloadCSV } from './actions.js';
 import { initTips } from './tips.js';
 import * as state from '../state.js';
-import { CARD_OPEN_EVENT } from './kortti.js';
+import { CARD_OPEN_EVENT, CARD_CLOSE_EVENT } from './kortti.js';
 
 let sheet = null;
 let panelEl = null;
@@ -56,14 +56,20 @@ export function mapFitOptions(extra = {}, { newSelection = false } = {}) {
     if (isTabletLayout()) {
         // Uusi valinta avaa paneelin, joten sovitetaan auki olevan paneelin viereen
         const shown = panelEl && !panelEl.classList.contains('hidden');
-        const open = newSelection || (shown && sheet?.getSnap() !== 'peek');
+        const card = isWideLayout() ? document.querySelector('.kortti:not([hidden])') : null;
+        // Leveässä auki oleva kortti varaa palstan myös, kun paneeli on piilossa tai pienennetty
+        const open = newSelection || Boolean(card) || (shown && sheet?.getSnap() !== 'peek');
+        // Uusi valinta avaa paneelin, jolloin kortti siirtyy sen viereen
+        const panelRight = newSelection
+            ? tabletPanelRight() + (card ? 8 + card.offsetWidth : 0)
+            : mapLeftEdge() || tabletPanelRight();
         return {
             ...fitPadding({
                 mobile: true,
                 tablet: true,
                 topInset: topInset(),
-                open: newSelection || shown ? open : undefined,
-                panelRight: mapLeftEdge() || tabletPanelRight(),
+                open: open || shown ? open : undefined,
+                panelRight,
                 collapsedBottom: sheet ? sheet.collapsedBottom() : 0
             }),
             ...extra
@@ -323,6 +329,7 @@ export function initPanel({ onClearSelection }) {
     };
     placeZoom(isMobileLayout());
     document.addEventListener(CARD_OPEN_EVENT, sideChanged);
+    document.addEventListener(CARD_CLOSE_EVENT, sideChanged);
 
     let wasTablet = isTabletLayout();
     onLayoutChange((mobile, tablet) => {

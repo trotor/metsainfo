@@ -13,6 +13,8 @@ import { T } from './teksti.js';
 
 export const CARD_OPEN_EVENT = 'metsainfo:kortti-auki';
 
+export const CARD_CLOSE_EVENT = 'metsainfo:kortti-kiinni';
+
 let stripWatched = false;
 
 /**
@@ -54,7 +56,9 @@ export function createCard({ id, label, className = '', onClose, notifyHidden = 
             document.dispatchEvent(new CustomEvent(CARD_OPEN_EVENT, { detail: id }));
         },
         close() {
+            if (el.hidden) return;
             el.hidden = true;
+            document.dispatchEvent(new CustomEvent(CARD_CLOSE_EVENT, { detail: id }));
         }
     };
 

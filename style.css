@@ -2002,6 +2002,16 @@ h3 .info-tip-icon {
         --map-left: calc(var(--side-left) + var(--side-w));
     }
 
+    /* Paneeli piilossa tai pienennetty: kortti vasempaan palstaan (kortti.css) */
+    :root:has(#info-panel:is(.hidden, [data-snap="peek"])):has(.kortti:not([hidden])) {
+        --side-left: calc(env(safe-area-inset-left) + 8px);
+    }
+
+    body:has(.kortti:not([hidden])) #info-panel ~ #map-strip,
+    body:has(.kortti:not([hidden])) #info-panel[data-snap]:not(.hidden) ~ #map-strip {
+        left: calc(var(--map-left) + 8px);
+    }
+
     #info-panel[data-snap="full"] #info-content[data-active-tab="stands"] .stand-item.expanded .stand-details,
     #info-panel[data-snap="full"] #info-content[data-active-tab="arvio"] .tab-panel[data-tab="arvio"] {
         display: flex;
@@ -2079,7 +2089,7 @@ h3 .info-tip-icon {
  * kartan painikkeet ovat oikealla, joten saranan kohta (näkymän puoliväli)
  * jää väliin. Sama ehto kuin BOOK_QUERY.
  */
-@media (pointer: coarse) and (min-width: 900px) and (max-width: 1079px) and (min-height: 501px) and (max-height: 700px) {
+@media (pointer: coarse) and (min-width: 900px) and (max-width: 1023px) and (min-height: 501px) and (max-height: 700px) {
     :root {
         --tablet-panel-w: calc(50vw - 20px - env(safe-area-inset-left));
         --map-left: calc(50vw + 4px);
@@ -2482,12 +2492,14 @@ h3 .info-tip-icon {
         position: static !important;
         width: auto !important;
         visibility: visible !important;
+        padding: 0 !important;
         overflow: visible !important;
         box-shadow: none !important;
     }
 
     .stand-details {
         display: block !important;
+        padding: 0 12px 12px !important;
         max-height: none !important;
     }
 

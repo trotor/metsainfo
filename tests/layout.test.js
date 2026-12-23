@@ -166,6 +166,7 @@ describe('leveä asettelu (#47)', () => {
         ['iPad Air pysty', 820, 1180, false, false],
         ['Duo avattu vaaka', 951, 669, false, true],
         ['Duo avattu pysty', 669, 951, false, false],
+        ['pieni tabletti vaaka', 1024, 600, false, false],
         ['iso puhelin vaaka', 956, 440, false, false]
     ])('%s', (_, w, h, levea, kirja) => {
         expect(osuu(WIDE_QUERY, w, h)).toBe(levea);

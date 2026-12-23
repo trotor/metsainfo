@@ -8,6 +8,13 @@ const DUO = { width: 951, height: 669 };
 test.beforeEach(async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'tabletti', 'vain kosketusnäyttö');
     await page.addInitScript(() => localStorage.setItem('metsainfo.esittely', 'ohitettu'));
+    testInfo.virheet = [];
+    page.on('pageerror', e => testInfo.virheet.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') testInfo.virheet.push(m.text()); });
+});
+
+test.afterEach(async ({}, testInfo) => {
+    expect(testInfo.virheet ?? [], 'JS-virheet sivulla').toEqual([]);
 });
 
 async function avaa(page, koko) {
@@ -106,3 +113,33 @@ test('kuvio säilyy ja pysyy näkyvissä, kun koko vaihtuu', async ({ page }) =>
         }
     }
 });
+
+for (const tila of ['piilossa', 'pienennetty']) {
+    test(`paneeli ${tila}: kortti vasemmassa palstassa, nauha ja kartta vapaina`, async ({ page }) => {
+        await avaa(page, IPAD);
+        if (tila === 'piilossa') {
+            await page.locator('#sheet-menu-btn').click();
+            await page.locator('#sheet-menu [data-action="clear"]').click();
+            await expect(page.locator('#info-panel')).toBeHidden();
+        } else {
+            await page.locator('#close-panel').click();
+        }
+        await page.locator('.tyokalut-control a').click();
+        await page.locator('[data-tool="lahihaku"]').click();
+        await page.waitForTimeout(400);
+        const kortti = await laatikko(page, '.lahihaku-kortti');
+        expect(kortti.x).toBe(8);
+        expect(kortti.y + kortti.height).toBeLessThanOrEqual(IPAD.height);
+        const yla = await laatikko(page, tila === 'piilossa' ? '#search-control' : '#info-panel');
+        expect(kortti.y).toBeGreaterThanOrEqual(yla.y + yla.height);
+        const nauha = await page.locator('#map-strip').boundingBox();
+        if (nauha) expect(nauha.x).toBeGreaterThanOrEqual(kortti.x + kortti.width);
+        if (tila === 'pienennetty') {
+            // Paneelin avaaminen siirtää kortin viereen
+            await page.locator('#sheet-peek .peek-id').click();
+            await page.waitForTimeout(400);
+            const p = await laatikko(page, '#info-panel');
+            expect((await laatikko(page, '.lahihaku-kortti')).x).toBeGreaterThanOrEqual(p.x + p.width);
+        }
+    });
+}

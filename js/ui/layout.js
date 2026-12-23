@@ -25,7 +25,7 @@ export const MOBILE_WIDE_QUERY = '(pointer: coarse) and (min-width: 600px) and (
 /** Tilaa kahdelle palstalle ja kartalle. Ei korkeusehtoa (Androidin näppäimistö). */
 export const WIDE_QUERY = '(pointer: coarse) and (min-width: 1080px)';
 /** Avattu Duo vaakatasossa (951 × 669). WebView ei kerro saranaa, joten jako on näkymän puolivälissä. */
-export const BOOK_QUERY = '(pointer: coarse) and (min-width: 900px) and (max-width: 1079px) and (min-height: 501px) and (max-height: 700px)';
+export const BOOK_QUERY = '(pointer: coarse) and (min-width: 900px) and (max-width: 1023px) and (min-height: 501px) and (max-height: 700px)';
 
 const matches = (win, query) => Boolean(win && typeof win.matchMedia === 'function' && win.matchMedia(query).matches);
 
