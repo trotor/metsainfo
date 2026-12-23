@@ -1,3 +1,2 @@
-Uutta versiossa 4.3.0:
-• Sovellus kertoo, kun kaupassa on uudempi versio, ja Päivitä-nappi vie suoraan kauppaan
-• Sovelluksen toiminta tarkistetaan nyt automaattisilla testeillä ennen jokaista julkaisua
+Uutta versiossa 4.4.0:
+• Palaute ja ideat: valikosta ☰ voit nyt lähettää meille idean, toiveen tai kertoa, jos jokin ei toimi. Lomake avautuu selaimeen, ja luemme jokaisen viestin.
