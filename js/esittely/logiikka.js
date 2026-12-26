@@ -95,7 +95,7 @@ export function naytetaankoZoomVihje({ zoom, minZoom, kiinteistoAuki, suljettu }
  * UUTTA_VERSIO kasvatetaan, kun ikkunan sisältö vaihdetaan uuteen versioon.
  */
 export const UUTTA_KEY = 'metsainfo.uutta';
-export const UUTTA_VERSIO = '4.5.0';
+export const UUTTA_VERSIO = '4.5.1';
 /** 4.2:n maastotyökalut jo nähneet (ikkuna 4.2 tai 4.2.1): heille vain 4.5:n uutuudet. */
 const TYOKALUT_NAHTY = ['4.2', '4.2.1'];
 export const tyokalutNahty = (nahty) => TYOKALUT_NAHTY.includes(nahty);

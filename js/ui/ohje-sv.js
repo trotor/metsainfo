@@ -80,7 +80,7 @@ export const OHJE_SV = `
                     <h4>Egna priser och delning</h4>
                     <ul>
                         <li>Öppna Priser och skriv in ett pris i tabellen, till exempel enligt ett anbud på virkesaffär som du har fått. Egna priser markeras, och <strong>Återställ priserna från nätet</strong> tar bort dem.</li>
-                        <li><strong>Jämför anbud</strong> visar de virkesanbud du har fått sida vid sida i euro. Lägg till ett anbud, ange köparens priser och välj de figurer som anbuden gäller. Alla anbud beräknas med samma virkesmängd och jämförs med områdets priser. Anbuden sparas per fastighet bara på den här enheten.</li>
+                        <li><strong>Jämför anbud</strong> visar de virkesanbud du har fått sida vid sida i euro. Välj Anteckna mottaget anbud, ange köparens priser och välj de figurer som anbuden gäller. Alla anbud beräknas med samma virkesmängd och jämförs med områdets priser. Anbuden sparas per fastighet bara på den här enheten.</li>
                         <li><strong>Dela uppskattningen</strong> skapar en tabell som du kan skicka till exempel till delägarna i ett dödsbo. Anbuden ingår inte: de delas separat med <strong>Dela jämförelsen</strong>.</li>
                     </ul>
                 </div>

@@ -1,4 +1,4 @@
-Uutta versiossa 4.5.0:
+Uutta versiossa 4.5.1:
 • Tarjousvertailu: kirjoita saamasi puukauppatarjoukset, niin näet ne rinnakkain euroina omalla puustollasi ja alueen hintoihin verrattuna. Kuuluu hinta-arvion kertaostoon, ja voit kokeilla sitä esimerkkimetsällä.
 • iPad: vaakatasossa tiedot näkyvät kahdessa palstassa kartan vieressä.
 • Omien hintojen käyttö näkyy nyt arvion vieressä.

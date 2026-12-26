@@ -4,11 +4,11 @@
  */
 const VERSION = {
     // Yhteinen versio: verkko, App Store ja Google Play
-    number: '4.5.0',
+    number: '4.5.1',
     // TestFlight-kokeilubuildin näkyvä versio. Sama nouseva jono kuin kauppaversiolla
     // (4.1.0 kauppaan, 4.1.1 kokeiluun …): ennen jokaista latausta suurempi kuin mikään
     // jo ladattu (scripts/kaytetyt-versiot.json)
-    kokeilu: '4.5.1',
+    kokeilu: '4.5.2',
     date: '2026-12-26',
     author: 'Tero Rönkkö'
 };
