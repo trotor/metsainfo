@@ -41,7 +41,8 @@ function laske(ctx) {
     const rivit = estimateParcel(mukana, ctx.prices?.table || emptyTable()).assortments;
     if (ctx.demo && !s.esimerkit && ctx.prices) {
         s.esimerkit = true;
-        s.kohde.tarjoukset = esimerkkitarjoukset(rivit, T.esimerkkiNimet);
+        // Hitaan hintahaun aikana lisätty oma tarjous säilyy
+        s.kohde.tarjoukset = [...s.kohde.tarjoukset, ...esimerkkitarjoukset(rivit, T.esimerkkiNimet)];
     }
     return { s, kaikki, mukana, rivit, ...vertaile(rivit, s.kohde.tarjoukset) };
 }
