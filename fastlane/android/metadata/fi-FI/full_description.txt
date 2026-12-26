@@ -25,7 +25,6 @@ TYÖKALUT
 • Valitse kuvioita myös kiinteistörajojen yli ja katso valinnan yhteenveto
 • Huomioitavaa metsätöissä: muinaisjäännökset, luonnonsuojelu- ja Natura-alueet sekä metsälain erityisen tärkeät elinympäristöt kiinteistön alueelta
 • Suosikkikiinteistöt ja omat muistiinpanot
-• Lyhyt esittely ensimmäisellä avauksella
 • Työkalut ovat nyt maksuttomia. Osa niistä voi myöhemmin muuttua erikseen ostettaviksi tai kuukausimaksullisiksi.
 
 KARTAT JA TASOT
@@ -49,7 +48,8 @@ LISÄOSA: MAASTOTYÖKALUT
 LISÄOSA: PUUKAUPAN HINTA-ARVIO
 • Ehdotettujen hakkuiden arvo vuosittain alueen tuoreilla kantohinnoilla
 • Hinnat verkosta: Metsäteollisuus ry:n puukaupan viikkoseuranta (Luonnonvarakeskuksen tilastot); hinta-alue kiinteistön kunnan mukaan
-• Omat hinnat esimerkiksi puukauppatarjouksen mukaan
+• Tarjousvertailu: puukauppatarjoukset rinnakkain euroina
+• Arvio myös omilla hinnoilla
 • Koko puuston kantoraha-arvo ja jaettava arvioraportti, esimerkiksi kuolinpesän osakkaille
 • Puuston arvo kartalla: kuviot väritetään arvon mukaan (€/ha)
 • Kertaosto, ei tilausta: hinta-arvio pysyy käytössäsi. Kokeile sitä ilmaiseksi kuvitteellisella esimerkkimetsällä.

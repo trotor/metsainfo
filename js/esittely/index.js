@@ -27,7 +27,7 @@ import { isMobileLayout } from '../ui/layout.js';
 import { addHelpSection } from '../ui/ohje-osiot.js';
 import { on, VIESTIT } from '../vayla.js';
 import { T } from './teksti.js';
-import { TILA_KEY, OSTO_KEY, VIHJE_KEY, UUTTA_KEY, UUTTA_VERSIO, UUTTA_TYOKALUT, lue, tallenna, naytetaankoAlussa, naytetaankoOsto, aiempiOsto, maksulliset, sijoita, naytetaankoZoomVihje, vanhaKayttaja, naytetaankoUutta, naytetaankoTarjous } from './logiikka.js';
+import { TILA_KEY, OSTO_KEY, VIHJE_KEY, UUTTA_KEY, UUTTA_VERSIO, tyokalutNahty, lue, tallenna, naytetaankoAlussa, naytetaankoOsto, aiempiOsto, maksulliset, sijoita, naytetaankoZoomVihje, vanhaKayttaja, naytetaankoUutta, naytetaankoTarjous } from './logiikka.js';
 import { KUVAUSTILA } from '../demo/kuvaustila.js';
 import { registerBackStep } from '../ui/back.js';
 import { isNative } from '../platform/index.js';
@@ -204,7 +204,12 @@ function tarkistaOsto() {
 /** Versiossa 4.2 tulleet työkalut (js/ui/tyokalut.js), vain tässä buildissa rekisteröidyt. */
 const UUDET_TYOKALUT = ['perille', 'mittaus', 'vienti', 'maastoon'];
 
+/** 4.5: tarjousvertailu ja iPadin leveä asettelu; 4.2:n työkalut lisäksi niille, jotka eivät ole niitä nähneet. */
 function uutuudetHtml() {
+    return `<ul class="es-lista es-uutta"><li>${esc(T.uuttaVertailu)}</li><li>${esc(T.uuttaLevea)}</li></ul>`;
+}
+
+function maastotyokalutHtml() {
     const tyokalut = rekisteroidyt().tyokalut.filter(t => UUDET_TYOKALUT.includes(t.id));
     const napit = tyokalut.map(t => `<button type="button" class="es-tyokalu" data-es="tyokalu" data-id="${esc(t.id)}"><span class="es-tyokalu-ikoni" aria-hidden="true">${t.icon || ''}</span>${esc(t.label)}</button>`).join('');
     const rivit = [
@@ -213,10 +218,10 @@ function uutuudetHtml() {
         `<li>${esc(T.uuttaAlue)}</li>`
     ].join('');
     const huomio = isNative() ? T.uuttaHuomio : `${T.uuttaHuomio} ${T.uuttaVerkossa}`;
-    return `<p>${esc(T.uutta)}</p><ul class="es-lista es-uutta">${rivit}</ul><p class="es-huomio">${esc(huomio)}</p>${tarjousHtml()}`;
+    return `<p>${esc(T.uutta)}</p><ul class="es-lista es-uutta">${rivit}</ul><p class="es-huomio">${esc(huomio)}</p>`;
 }
 
-/** Julkaisuhinnan muistutus (4.2.1) ostamattomalle tammikuun loppuun asti */
+/** Julkaisuhinnan muistutus ostamattomalle tammikuun loppuun asti */
 function tarjousHtml() {
     if (!naytetaankoTarjous({ entitled: purchases.isEntitled() })) return '';
     const teksti = isNative() ? T.tarjous : `${T.tarjous} ${T.tarjousVerkossa}`;
@@ -226,11 +231,9 @@ function tarjousHtml() {
 function naytaUutuudet() {
     // Ennen esittelyä käyttänyt (4.0.x) saa esittelyn halutessaan napista; suljettuna se ei tule itsestään
     const ilmanEsittelya = !lue(storage, TILA_KEY);
-    // 4.2:n työkalut jo nähty: vain korjaus ja julkaisuhinnan muistutus, napista hinta-arvion esittely
-    const vainTarjous = lue(storage, UUTTA_KEY) === UUTTA_TYOKALUT;
-    const vaihe = vainTarjous
-        ? { id: 'uutta', otsikko: T.uuttaOtsikko, html: `<p>${esc(T.uuttaKorjaus)}</p>${tarjousHtml()}`, lisanappi: { label: T.kokeile, toiminto: 'demo' } }
-        : { id: 'uutta', otsikko: T.uuttaOtsikko, html: uutuudetHtml(), lisanappi: { label: T.katsoEsittely, toiminto: 'esittely' } };
+    const vaihe = tyokalutNahty(lue(storage, UUTTA_KEY))
+        ? { id: 'uutta', otsikko: T.uuttaOtsikko, html: `${uutuudetHtml()}${tarjousHtml()}`, lisanappi: { label: T.kokeile, toiminto: 'demo' } }
+        : { id: 'uutta', otsikko: T.uuttaOtsikko, html: `${uutuudetHtml()}${maastotyokalutHtml()}${tarjousHtml()}`, lisanappi: { label: T.katsoEsittely, toiminto: 'esittely' } };
     avaa([vaihe], {
         oma: {
             nappi: T.selva,
@@ -312,7 +315,7 @@ export function startEsittely() {
     setTimeout(() => {
         const tila = lue(storage, TILA_KEY);
         const search = window.location.search;
-        if (naytetaankoUutta({ nahty: lue(storage, UUTTA_KEY), tila, vanha, search, entitled: purchases.isEntitled() })) naytaUutuudet();
+        if (naytetaankoUutta({ nahty: lue(storage, UUTTA_KEY), tila, vanha, search })) naytaUutuudet();
         else if (naytetaankoAlussa({ tila, search })) aloitaEsittely();
         else tarkistaOsto();
         paivitaVihje();

@@ -87,7 +87,7 @@ describe('aiempi osto', () => {
     });
 });
 
-import { UUTTA_VERSIO, UUTTA_TYOKALUT, vanhaKayttaja, naytetaankoUutta, naytetaankoTarjous } from '../js/esittely/logiikka.js';
+import { UUTTA_VERSIO, tyokalutNahty, vanhaKayttaja, naytetaankoUutta, naytetaankoTarjous } from '../js/esittely/logiikka.js';
 
 describe('uutta-ikkuna', () => {
     it('vanha käyttäjä tunnistetaan aiemmista metsainfo-avaimista', () => {
@@ -115,7 +115,7 @@ describe('uutta-ikkuna', () => {
     });
 });
 
-describe('julkaisuhinnan muistutus uutta-ikkunassa (4.2.1)', () => {
+describe('julkaisuhinnan muistutus uutta-ikkunassa', () => {
     const joulukuu = new Date(2026, 11, 12, 12, 0);
     const viimeinen = new Date(2027, 0, 31, 23, 59);
     const helmikuu = new Date(2027, 1, 1, 0, 0);
@@ -127,20 +127,11 @@ describe('julkaisuhinnan muistutus uutta-ikkunassa (4.2.1)', () => {
         expect(naytetaankoTarjous({ entitled: true, now: joulukuu })).toBe(false);
     });
 
-    it('4.2:n uutuudet nähnyt saa ikkunan vain tarjouksen takia', () => {
-        const pohja = { nahty: UUTTA_TYOKALUT, tila: 'katsottu', vanha: true };
-        expect(naytetaankoUutta({ ...pohja, entitled: false, now: joulukuu })).toBe(true);
-        expect(naytetaankoUutta({ ...pohja, entitled: true, now: joulukuu })).toBe(false);
-        expect(naytetaankoUutta({ ...pohja, entitled: false, now: helmikuu })).toBe(false);
-    });
-
-    it('4.2:n uutuudet näkemätön saa ikkunan ostosta riippumatta', () => {
-        expect(naytetaankoUutta({ nahty: '4.0', tila: 'katsottu', vanha: true, entitled: true, now: helmikuu })).toBe(true);
-    });
-
-    it('4.2.1 nähty: ei uudelleen', () => {
-        expect(UUTTA_VERSIO).not.toBe(UUTTA_TYOKALUT);
-        expect(naytetaankoUutta({ nahty: UUTTA_VERSIO, tila: 'katsottu', vanha: true, entitled: false, now: joulukuu })).toBe(false);
+    it('4.2:n tai 4.2.1:n ikkunan nähnyt saa vain uudet, vanhempi myös maastotyökalut', () => {
+        expect(['4.2', '4.2.1'].every(tyokalutNahty)).toBe(true);
+        expect(tyokalutNahty('4.0')).toBe(false);
+        expect(tyokalutNahty(null)).toBe(false);
+        expect(naytetaankoUutta({ nahty: '4.2.1', tila: 'katsottu', vanha: true })).toBe(true);
     });
 });
 
