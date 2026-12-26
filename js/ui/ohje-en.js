@@ -80,7 +80,8 @@ export const OHJE_EN = `
                     <h4>Your own prices and sharing</h4>
                     <ul>
                         <li>Open Prices and enter a price in the table, for example based on a timber sale offer you have received. Your own prices are highlighted, and <strong>Restore online prices</strong> removes them.</li>
-                        <li><strong>Share estimate</strong> creates a table that you can send, for example, to the co-owners of a deceased person's estate.</li>
+                        <li><strong>Compare offers</strong> shows the timber offers you have received side by side in euros. Add an offer, enter the buyer's prices and select the stands that the offers cover. All offers are calculated with the same timber volume and compared with area prices. Offers are stored per property on this device only.</li>
+                        <li><strong>Share estimate</strong> creates a table that you can send, for example, to the co-owners of a deceased person's estate. It does not include the offers: share them separately with <strong>Share comparison</strong>.</li>
                     </ul>
                 </div>
 

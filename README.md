@@ -50,7 +50,8 @@ Näe minkä tahansa metsäkiinteistön puusto, kuviot ja hakkuuehdotukset kartal
 
 - **Arvo ehdotetuille hakkuille ja koko puustolle** alueen tuoreilla kantohinnoilla, vuosittain eriteltynä. Tukki- ja kuitupuu jaetaan puulajeittain, ja harvennukset ja uudistushakkuut lasketaan omilla poistumillaan.
 - **Hinnat päivittyvät itsestään.** Sovellus hakee Metsäteollisuus ry:n puukaupan viikkoseurannan ja Luonnonvarakeskuksen tilastot ja valitsee hinta-alueen kiinteistön kunnasta. Sinun ei tarvitse etsiä hintoja, laskea taulukossa eikä tietää, mihin hinta-alueeseen kiinteistö kuuluu.
-- **Omat hinnat**: kirjoita saamasi puukauppatarjous, niin näet sen vaikutuksen heti ja voit verrata tarjouksia.
+- **Omat hinnat**: laske arvio omilla hinnoillasi.
+- **Tarjousvertailu**: kirjoita saamasi puukauppatarjoukset, niin näet ne rinnakkain euroina omalla puustollasi ja alueen hintoihin verrattuna.
 - **Jaa arvio** taulukkona esimerkiksi kuolinpesän osakkaille, perheelle tai pankille.
 
 ### Miksi maksaa, kun data on avointa?

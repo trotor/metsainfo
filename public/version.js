@@ -9,6 +9,6 @@ const VERSION = {
     // (4.1.0 kauppaan, 4.1.1 kokeiluun …): ennen jokaista latausta suurempi kuin mikään
     // jo ladattu (scripts/kaytetyt-versiot.json)
     kokeilu: '4.5.1',
-    date: '2026-12-23',
+    date: '2026-12-26',
     author: 'Tero Rönkkö'
 };

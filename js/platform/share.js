@@ -4,6 +4,7 @@
  * ja jaetaan tiedostona.
  */
 
+import { isNative } from './index.js';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 
@@ -21,7 +22,18 @@ export async function shareLink({ title, url }) {
     }
 }
 
+/** Verkossa (esim. esimerkkimetsän raportti) tiedosto ladataan: jakonäkymää ei ole. */
+function downloadTextFile(fileName, content) {
+    const url = URL.createObjectURL(new Blob(['\ufeff', content], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export async function shareTextFile(fileName, content) {
+    if (!isNative()) return downloadTextFile(fileName, content);
     const { uri } = await Filesystem.writeFile({
         path: fileName,
         data: content,

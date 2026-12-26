@@ -16,6 +16,7 @@ import { applyOverrides, METHODS, SPECIES } from '../pricing/prices.js';
 import { estimateParcel, cuttingSummary, DEFAULT_REMOVAL } from '../pricing/estimate.js';
 import { formatNumber } from '../utils.js';
 import { locale } from '../i18n.js';
+import { tarjousvertailuHtml, kytkeTarjousvertailu } from '../tarjoukset/index.js';
 import { T } from './estimate-teksti.js';
 import { parsePriceInput, formatEuro, formatPrice, yearRangeLabel, buildEstimateReport, METHOD_LABELS, SPECIES_LABELS } from '../pricing/format.js';
 
@@ -30,7 +31,7 @@ let wired = false;
 const kuntaCache = new Map();
 
 function newCtx() {
-    return { gen: 0, features: [], label: '', region: null, regionAuto: '', prices: null, autoRegion: null, loading: false, resolving: false, error: '', method: 'uudistus', demo: false, valinta: false, pricesOpen: false, breakdownOpen: false };
+    return { gen: 0, features: [], label: '', region: null, regionAuto: '', prices: null, autoRegion: null, loading: false, resolving: false, error: '', method: 'uudistus', demo: false, valinta: false, pricesOpen: false, breakdownOpen: false, reference: null, tarjoukset: null };
 }
 
 /** Julkiset kauppasivut: verkkoversio ohjaa hinta-arvioon sovelluksen kautta (#36). */
@@ -103,7 +104,7 @@ export function initEstimate(contentEl, { features, parcel, label }) {
     if (!estimateEnabled()) return;
     wireOnce();
     // Uusi sukupolvi: edellisen kiinteistön keskeneräiset haut hylätään
-    Object.assign(parcelCtx, newCtx(), { gen: parcelCtx.gen + 1, features, label: label || '', valinta: Boolean(parcel?.properties?.valinta) });
+    Object.assign(parcelCtx, newCtx(), { gen: parcelCtx.gen + 1, features, label: label || '', reference: parcel?.properties?.nationalCadastralReference || null, valinta: Boolean(parcel?.properties?.valinta) });
     renderAll();
     if (purchases.isEntitled()) ensurePrices(parcelCtx, parcel);
     else parcelCtx.pendingParcel = parcel;
@@ -321,6 +322,7 @@ function panelHtml(ctx) {
         ${estimate.stock.missing ? `<div class="est-warn">${T.puustoVajaa(estimate.stock.missing)}</div>` : ''}
     </div>` : ''}
     ${priced ? breakdownHtml(ctx, estimate) : ''}
+    ${tarjousvertailuHtml(ctx)}
 
     <div class="est-prices">
         <button type="button" class="est-prices-head" data-est="toggle-prices" aria-expanded="${open}">
@@ -460,6 +462,7 @@ export function showDemo() {
 function wireOnce() {
     if (wired) return;
     wired = true;
+    kytkeTarjousvertailu({ ctxOf, piirra: renderAll, alueenNimi: regionName });
     purchases.onChange(() => {
         renderAll();
         if (purchases.isEntitled() && parcelCtx.pendingParcel !== undefined) {
@@ -561,6 +564,7 @@ async function openPaywall() {
         <ul>
             <li>${T.etuHinnat}</li>
             <li>${T.etuRaportti}</li>
+            <li>${T.etuTarjoukset}</li>
             ${etuToiminnot().map(([, k]) => `<li>${T[k]}</li>`).join('')}
             <li>${T.etuKertaosto}</li>
         </ul>

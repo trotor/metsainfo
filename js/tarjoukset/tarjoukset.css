@@ -1,0 +1,27 @@
+/* Tarjousvertailu Arvio-välilehdellä (js/tarjoukset/) */
+.trj { background: #fff; border-radius: 10px; margin: 8px 0; }
+.trj-runko { padding: 0 10px 8px; }
+.trj-kuviorivi { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #555; }
+.trj-kuviorivi .est-link, .trj-alarivi .est-link, .trj-poista { min-height: 44px; }
+.trj-lista { list-style: none; margin: 0; padding: 0; }
+.trj-tarjous { border-top: 1px solid #eef0eb; padding: 8px 0 2px; }
+.trj-tarjous.suurin { background: var(--arvo-bg); margin: 0 -10px; padding: 8px 10px 2px; }
+.trj-ylarivi { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 16px; }
+.trj-nimi { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.trj-ylarivi b { flex: none; color: var(--arvo); }
+.trj-suurin { font-size: 12.5px; font-weight: 700; color: var(--arvo); }
+.trj-alarivi { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #555; }
+.trj-alarivi .est-link { flex: none; }
+.trj-tarjous .est-warn { margin: 0 0 8px; }
+.trj-alue { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #eef0eb; padding: 8px 0; font-size: 14px; color: #555; }
+.trj-kuviot { border: 0; margin: 0 0 8px; padding: 0; }
+.trj-kuviot label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
+.trj-kuviot input { width: 20px; height: 20px; flex: none; accent-color: var(--havu); }
+.trj-lomake { border-top: 2px solid var(--havu); padding-top: 10px; margin-top: 4px; }
+.trj-ostaja { display: block; font-size: 13px; font-weight: 700; color: var(--kuusikko); margin-bottom: 8px; }
+.trj-nimikentta { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; }
+.trj-nimikentta, .trj-hinta { font: inherit; font-size: 16px; font-weight: 400; min-height: 44px; padding: 6px 8px; border: 1px solid #cfd5ca; border-radius: 8px; }
+.trj-hinta { width: 84px; text-align: right; }
+.trj-hinta[aria-invalid="true"] { border-color: #8a2a00; background: #fde8e0; }
+.trj .trj-aluehinta { text-align: right; white-space: nowrap; }
+.trj-ryhma td { font-weight: 700; color: var(--kuusikko); background: #f7f8f5; font-size: 12px; }
