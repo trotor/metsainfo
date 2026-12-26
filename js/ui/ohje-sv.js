@@ -227,7 +227,7 @@ export const OHJE_SV = `
                     <p>Metsäinfo är en pedagogisk visningsapp för öppna data. Uppgifterna ersätter inte en bedömning av en skogsexpert.</p>
                     <p>Personliga skötselrekommendationer: <a href="https://www.metsaan.fi" target="_blank">metsään.fi</a></p>
                     <p><a href="tietosuoja.html" target="_blank">Dataskyddsbeskrivning</a></p>
-                    <p class="help-contact web-only">Tero Rönkkö — <a href="mailto:inetoroy@gmail.com">inetoroy@gmail.com</a> — <a href="https://github.com/trotor/metsainfo" target="_blank">GitHub</a></p>
-                    <p class="help-contact app-only">Metsäinfo <span id="app-version"></span> — © Inetor Oy — <a href="mailto:inetoroy@gmail.com">inetoroy@gmail.com</a></p>
+                    <p class="help-contact web-only">Tero Rönkkö — <a href="mailto:tero@inetor.fi">tero@inetor.fi</a> — <a href="https://github.com/trotor/metsainfo" target="_blank">GitHub</a></p>
+                    <p class="help-contact app-only">Metsäinfo <span id="app-version"></span> — © Inetor Oy — <a href="mailto:tero@inetor.fi">tero@inetor.fi</a></p>
                 </div>
 `;

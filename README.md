@@ -114,7 +114,7 @@ Metsäinfon on tehnyt **[Inetor Oy](https://inetor.fi)**, joka kehittää mobiil
 - Haluatko vastaavan sovelluksen tai karttapalvelun omasta aineistostasi?
 - Kiinnostaako metsätiedon tuominen omiin järjestelmiisi tai tekoälytyökaluihin?
 
-**Ota yhteyttä: [inetoroy@gmail.com](mailto:inetoroy@gmail.com) · [inetor.fi](https://inetor.fi)**
+**Ota yhteyttä: [tero@inetor.fi](mailto:tero@inetor.fi) · [inetor.fi](https://inetor.fi)**
 
 Palautteet ja toiveet voi jättää myös [GitHub-issueina](https://github.com/trotor/metsainfo/issues).
 

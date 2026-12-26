@@ -227,7 +227,7 @@ export const OHJE_EN = `
                     <p>Metsäinfo is an educational viewer for open data. The information does not replace an assessment by a forestry professional.</p>
                     <p>Personal forest management recommendations: <a href="https://www.metsaan.fi" target="_blank">metsään.fi</a></p>
                     <p><a href="tietosuoja.html" target="_blank">Privacy policy</a></p>
-                    <p class="help-contact web-only">Tero Rönkkö — <a href="mailto:inetoroy@gmail.com">inetoroy@gmail.com</a> — <a href="https://github.com/trotor/metsainfo" target="_blank">GitHub</a></p>
-                    <p class="help-contact app-only">Metsäinfo <span id="app-version"></span> — © Inetor Oy — <a href="mailto:inetoroy@gmail.com">inetoroy@gmail.com</a></p>
+                    <p class="help-contact web-only">Tero Rönkkö — <a href="mailto:tero@inetor.fi">tero@inetor.fi</a> — <a href="https://github.com/trotor/metsainfo" target="_blank">GitHub</a></p>
+                    <p class="help-contact app-only">Metsäinfo <span id="app-version"></span> — © Inetor Oy — <a href="mailto:tero@inetor.fi">tero@inetor.fi</a></p>
                 </div>
 `;
