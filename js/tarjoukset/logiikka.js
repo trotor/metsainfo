@@ -8,8 +8,11 @@
 
 import { cuttingMethod } from '../pricing/estimate.js';
 
-/** Kuvion pysyvä tunnus (WFS:n feature.id, REST:n STANDID tai kuvion numero). */
-export const kuvioAvain = (f) => String(f.id ?? f.properties?.STANDID ?? `n${f.properties?.STANDNUMBER ?? ''}`);
+/** Kuvion pysyvä tunnus: WFS:n feature.id "stand.742" ja REST:n STANDID 742 ovat sama kuvio. */
+export function kuvioAvain(f) {
+    const id = String(f.id ?? '').split('.').pop();
+    return id || String(f.properties?.STANDID ?? `n${f.properties?.STANDNUMBER ?? ''}`);
+}
 
 /** Tallennuksen avain: kiinteistö tunnuksella, valinta kuviojoukolla, muuten null (vain muistissa). */
 export function kohdeAvain({ reference, valinta, features }) {
@@ -27,7 +30,8 @@ export const tarjousHinta = (tarjous, r) => {
 
 /** Uusi hinnat-olio, jossa yksi hinta on asetettu tai (null) poistettu. */
 export function asetaHinta(hinnat, { method, species, assortment }, arvo) {
-    const out = structuredClone(hinnat || {});
+    // Ei structuredClonea: iOS 15.0–15.3 ei tunne sitä
+    const out = JSON.parse(JSON.stringify(hinnat || {}));
     if (arvo === null) {
         if (out[method]?.[species]) delete out[method][species][assortment];
         return out;

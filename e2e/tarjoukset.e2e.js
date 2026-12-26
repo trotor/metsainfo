@@ -50,12 +50,10 @@ test('kaksi tarjousta vertautuvat, säilyvät ja mahtuvat näytölle', async ({ 
             await expect(kentat.nth(i)).toBeFocused(); // kohdistus säilyy kentästä toiseen
             await page.keyboard.type(hinta);
         }
-        if (process.env.KUVAT) await page.screenshot({ path: `${process.env.KUVAT}/lomake-${test.info().project.name}.png` });
         await osio.locator('[data-trj="valmis"]').click();
     }
     await expect(osio.locator('.trj-tarjous.suurin')).toContainText('Toinen');
     await osio.scrollIntoViewIfNeeded();
-    if (process.env.KUVAT) await page.screenshot({ path: `${process.env.KUVAT}/tulos-${test.info().project.name}.png` });
     expect(await osio.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 
     await page.reload();
@@ -72,7 +70,6 @@ test('esimerkkimetsässä on kaksi kuvitteellista tarjousta', async ({ page }) =
     const osio = page.locator('#demo-view .trj');
     await expect(osio.locator('.trj-tarjous')).toHaveCount(2);
     await osio.scrollIntoViewIfNeeded();
-    if (process.env.KUVAT) await page.screenshot({ path: `${process.env.KUVAT}/demo-${test.info().project.name}.png` });
     const lataus = page.waitForEvent('download');
     await osio.locator('[data-trj="jaa"]').click();
     expect((await lataus).suggestedFilename()).toMatch(/^tarjousvertailu_.*\.csv$/);

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { emptyTable } from '../js/pricing/prices.js';
-import { asetaHinta, csvSolu, esimerkkitarjoukset, kohdeAvain, laskeTarjous, vertaile, vertailuCsv } from '../js/tarjoukset/logiikka.js';
+import { asetaHinta, csvSolu, esimerkkitarjoukset, kohdeAvain, kuvioAvain, laskeTarjous, vertaile, vertailuCsv } from '../js/tarjoukset/logiikka.js';
 import { KEY, lueKohde, tallennaKohde } from '../js/tarjoukset/varasto.js';
 import { TEKSTIT } from '../js/tarjoukset/teksti.js';
 
@@ -68,6 +68,11 @@ describe('tallennus', () => {
         expect(kohdeAvain({ reference: null, features: [] })).toBeNull();
         expect(tallennaKohde(null, { pois: [], tarjoukset: [tarjous('A', 1)] })).toBe(false);
         expect(localStorage.getItem(KEY)).toBeNull();
+    });
+    it('sama kuvio WFS:stä ja REST:stä saa saman avaimen', () => {
+        expect(kuvioAvain({ id: 'stand.742', properties: {} })).toBe('742');
+        expect(kuvioAvain({ properties: { STANDID: 742 } })).toBe('742');
+        expect(kuvioAvain({ properties: { STANDNUMBER: 3 } })).toBe('n3');
     });
     it('kohteet erillään, tyhjä poistuu, rikkinäinen data ei kaada', () => {
         tallennaKohde('k:1', { pois: ['x'], tarjoukset: [tarjous('A', 80)] });
