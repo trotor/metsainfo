@@ -45,13 +45,13 @@ export function yearRangeLabel(byYear) {
 const csvNumber = (v, d) => (v === null || v === undefined ? '' : num(v, d, 'fi-FI').replace(/\s/g, ''));
 
 /** Jaettava raportti (CSV, puolipiste ja desimaalipilkku taulukkolaskentaa varten). */
-export function buildEstimateReport({ label, regionName, prices, table, estimate, valinta = false }) {
+export function buildEstimateReport({ label, regionName, prices, table, estimate, valinta = false, omia = false }) {
     const R = T.raportti;
     const lines = [
         R.otsikko,
         `${valinta ? R.valinta : R.kiinteisto};${label}`,
         `${R.hintaAlue};${regionName}`,
-        `${R.hinnat};${prices?.source || R.omatHinnat} ${prices?.periodLabel || ''}`.trim(),
+        `${R.hinnat};${prices?.source || R.omatHinnat} ${prices?.periodLabel || ''}`.trim() + (prices && omia ? `, ${R.osaOmia}` : ''),
         `${R.yhteensa};${Math.round(estimate.total)}`,
         `${R.kokoPuusto};${Math.round(estimate.stock.value)}`,
         ...((estimate.missing || estimate.stock?.missing)

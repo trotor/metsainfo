@@ -97,7 +97,9 @@ export function startArvovari() {
             }
             if (!prices) throw new Error('ei hintoja');
             ui.region = region;
-            ui.prices = { ...prices, table: applyOverrides(prices.table, loadOverrides('kiinteisto')) };
+            const omat = loadOverrides('kiinteisto');
+            // Arvo lasketaan uudistushakkuun hinnoin, joten vain niiden omat hinnat vaikuttavat
+            ui.prices = { ...prices, omia: Boolean(omat.uudistus), table: applyOverrides(prices.table, omat) };
             ui.status = 'done';
         } catch {
             if (my !== token) return;
@@ -143,7 +145,7 @@ export function startArvovari() {
             const div = document.createElement('div');
             div.className = 'detail-group av-lisa';
             div.innerHTML = `<div class="detail-grid"><div class="detail-row"><span>${esc(T.kuvionArvo)}</span><span>${esc(T.arvo(fmt(v.total), fmt(v.perHa)))}</span></div></div>
-                <p class="av-hinnat">${esc(T.hinnat(regionName, ui.prices?.periodLabel || ''))}</p>`;
+                <p class="av-hinnat">${esc(T.hinnat(regionName, ui.prices?.periodLabel || '', ui.prices?.omia))}</p>`;
             const footer = details.querySelector('.detail-footer');
             if (footer) footer.before(div); else details.appendChild(div);
         });

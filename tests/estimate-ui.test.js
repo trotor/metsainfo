@@ -107,6 +107,23 @@ describe('puuttuvat hinnat näkyvät', () => {
     });
 });
 
+describe('omat hinnat näkyvät myös luvun vieressä', () => {
+    const avaa = async (overrides) => {
+        mocks.overrides = overrides;
+        mocks.lookupKunta = () => Promise.resolve({ kunta: '592', nimi: 'Petäjävesi' });
+        mocks.fetchPrices = (region) => Promise.resolve(pricesFor(region, 80));
+        initEstimate(null, { features: [stand], parcel: parcel('A', 1), label: 'A' });
+        await flush(); await flush();
+        return document.querySelector('.estimate-card').textContent;
+    };
+    it('kortti kertoo, kun arvio on laskettu omilla hinnoilla', async () => {
+        expect(await avaa({ uudistus: { manty: { tukki: 95 } } })).toContain('omia hintoja');
+    });
+    it('verkon hinnoilla merkintää ei ole', async () => {
+        expect(await avaa({})).not.toContain('omia hintoja');
+    });
+});
+
 describe('käyttöönotto', () => {
     const stands = [
         stand,

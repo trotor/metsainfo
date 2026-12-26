@@ -201,6 +201,9 @@ function compute(ctx) {
     return { table, estimate: estimateParcel(ctx.features, table) };
 }
 
+/** Onko käyttäjällä omia hintoja: kerrotaan aina luvun vieressä, koska ne koskevat kaikkia kiinteistöjä. */
+const hasOwnPrices = (ctx) => Object.keys(loadOverrides(overrideScope(ctx))).length > 0;
+
 const hasPrices = (table) => METHODS.some(m => SPECIES.some(s => table[m][s].tukki !== null || table[m][s].kuitu !== null));
 
 /* ---------- Renderöinti ---------- */
@@ -236,7 +239,7 @@ function cardHtml(ctx) {
     const missing = estimate.missing || estimate.stock.missing
         ? `<div class="est-warn">${T.korttiVajaa}</div>` : '';
     return `${head}<div class="est-card-row"><div><div class="est-big">${formatEuro(estimate.total)}</div>
-        <div class="est-muted">${T.korttiHakkuut(range)} · ${region} ${escapeHtml(ctx.prices?.periodLabel || '')}</div></div>
+        <div class="est-muted">${T.korttiHakkuut(range)} · ${region} ${escapeHtml(ctx.prices?.periodLabel || '')}${hasOwnPrices(ctx) ? ` · ${T.omiaHintoja}` : ''}</div></div>
         <button type="button" class="est-btn-arvo" data-est="open-tab">${T.nayta}</button></div>${missing}${busyHtml(ctx)}`;
 }
 
@@ -526,6 +529,7 @@ async function shareReport(ctx) {
         label: ctx.demo ? T.esimerkkiRaportissa : ctx.label,
         regionName: regionName(ctx.region),
         prices: ctx.prices,
+        omia: hasOwnPrices(ctx),
         table,
         estimate,
         valinta: ctx.valinta

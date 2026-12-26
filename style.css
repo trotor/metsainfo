@@ -2573,6 +2573,9 @@ h3 .info-tip-icon {
 #paywall { position: fixed; inset: 0; z-index: 3000; }
 .pw-dim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
 .pw-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
+/* iPad ja työpöytä: ei koko näytön levyisiä rivejä (sama raja kuin ohjeessa, 640 px) */
+.pw-sheet { max-width: 640px; margin-inline: auto; }
+.demo-body > *, .demo-body > .pw-wide { max-width: 640px; margin-inline: auto; }
 .pw-sheet h2 { font-size: 22px; color: var(--kuusikko); margin: 4px 36px 6px 0; }
 .pw-sheet p { font-size: 14px; line-height: 1.45; color: #444; }
 .pw-sheet ul { list-style: none; margin: 12px 0; padding: 0; }

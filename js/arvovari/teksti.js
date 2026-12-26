@@ -13,7 +13,7 @@ const fi = {
     valitseKiinteisto: 'Valitse ensin kiinteistö, niin sen kuviot väritetään puuston arvon mukaan.',
     kuvionArvo: 'Puuston arvo',
     arvo: (total, perHa) => `noin ${total} € (${perHa} €/ha)`,
-    hinnat: (alue, jakso) => `Uudistushakkuun kantohinnat: ${alue}${jakso ? `, ${jakso}` : ''}.`
+    hinnat: (alue, jakso, omia) => `Uudistushakkuun kantohinnat: ${alue}${jakso ? `, ${jakso}` : ''}${omia ? ', osa omia hintoja' : ''}.`
 };
 
 const sv = {
@@ -25,7 +25,7 @@ const sv = {
     valitseKiinteisto: 'Välj först en fastighet, så färgläggs dess figurer efter trädbeståndets värde.',
     kuvionArvo: 'Trädbeståndets värde',
     arvo: (total, perHa) => `cirka ${total} € (${perHa} €/ha)`,
-    hinnat: (alue, jakso) => `Rotpriser för förnyelseavverkning: ${alue}${jakso ? `, ${jakso}` : ''}.`
+    hinnat: (alue, jakso, omia) => `Rotpriser för förnyelseavverkning: ${alue}${jakso ? `, ${jakso}` : ''}${omia ? ', delvis egna priser' : ''}.`
 };
 
 const en = {
@@ -37,7 +37,7 @@ const en = {
     valitseKiinteisto: 'First select a property, and its stands are coloured by timber value.',
     kuvionArvo: 'Timber value',
     arvo: (total, perHa) => `about ${total} € (${perHa} €/ha)`,
-    hinnat: (alue, jakso) => `Regeneration felling stumpage prices: ${alue}${jakso ? `, ${jakso}` : ''}.`
+    hinnat: (alue, jakso, omia) => `Regeneration felling stumpage prices: ${alue}${jakso ? `, ${jakso}` : ''}${omia ? ', some own prices' : ''}.`
 };
 
 export const TEKSTIT = { fi, sv, en };

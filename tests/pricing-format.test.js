@@ -54,6 +54,15 @@ describe('buildEstimateReport', () => {
         expect(report).toContain('7;2031;Uudistushakkuu;1,98;31215');
         expect(report).toMatch(/suuntaa-antava/i);
     });
+    it('kertoo omista hinnoista lähteen rinnalla', () => {
+        const tiedot = {
+            label: 'X', regionName: 'Keski-Suomi', table: emptyTable(),
+            prices: { source: 'Metsäteollisuus ry:n puukaupan viikkoseuranta', periodLabel: 'vko 45/2026' },
+            estimate: { total: 0, stock: { value: 0 }, plans: [] }
+        };
+        expect(buildEstimateReport({ ...tiedot, omia: true })).toContain('vko 45/2026, osa omia hintoja');
+        expect(buildEstimateReport(tiedot)).not.toContain('omia hintoja');
+    });
     it('erittely: puutavaralajit ja kuvion myytävä tukki ja kuitu', () => {
         const report = buildEstimateReport({
             label: 'X', regionName: 'Keski-Suomi', prices: null, table: emptyTable(),
