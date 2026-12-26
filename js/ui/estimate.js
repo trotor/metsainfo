@@ -28,6 +28,7 @@ const parcelCtx = newCtx();
 const demoCtx = newCtx();
 let demoData = null;
 let wired = false;
+let renderOdottaa = false;
 const kuntaCache = new Map();
 
 function newCtx() {
@@ -130,7 +131,7 @@ async function resolveRegion(ctx, parcel, gen) {
         let kunta = kuntaCache.get(id);
         if (kunta === undefined) {
             ctx.resolving = true;
-            renderAll();
+            renderAll({ taustalla: true });
             kunta = await lookupKunta(point[0], point[1]);
             if (ctx.gen !== gen) return false;
             ctx.resolving = false;
@@ -153,10 +154,10 @@ async function ensurePrices(ctx, parcel, { force = false } = {}) {
     const cached = loadCachedPrices(region);
     if (cached) ctx.prices = cached;
     const stale = !cached || Date.now() - (cached.fetchedAt || 0) > STALE_MS;
-    if (!force && !stale) { renderAll(); return; }
+    if (!force && !stale) { renderAll({ taustalla: true }); return; }
     ctx.loading = true;
     ctx.error = '';
-    renderAll();
+    renderAll({ taustalla: true });
     let result = null;
     let failed = false;
     try {
@@ -174,7 +175,7 @@ async function ensurePrices(ctx, parcel, { force = false } = {}) {
         ctx.prices = result;
     }
     ctx.loading = false;
-    renderAll();
+    renderAll({ taustalla: true });
 }
 
 const overrideScope = (ctx) => (ctx.demo ? 'demo' : 'kiinteisto');
@@ -209,11 +210,21 @@ const hasPrices = (table) => METHODS.some(m => SPECIES.some(s => table[m][s].tuk
 
 /* ---------- Renderöinti ---------- */
 
-function renderAll() {
+/**
+ * taustalla: hintahaku valmistui itsestään. Tarjouslomaketta ei silloin piirretä
+ * kirjoittajan alta (kohdistus ja näppäimistö katoaisivat), vaan vasta, kun
+ * kohdistus on poistunut lomakkeesta.
+ */
+function renderAll({ taustalla = false } = {}) {
+    renderOdottaa = false;
+    const piirra = (el, ctx) => {
+        if (taustalla && el.querySelector('.trj-lomake')?.contains(document.activeElement)) { renderOdottaa = true; return; }
+        el.innerHTML = panelHtml(ctx);
+    };
     document.querySelectorAll('.estimate-card[data-ctx="parcel"]').forEach(el => { el.innerHTML = cardHtml(parcelCtx); });
-    document.querySelectorAll('.estimate-root[data-ctx="parcel"]').forEach(el => { el.innerHTML = panelHtml(parcelCtx); });
+    document.querySelectorAll('.estimate-root[data-ctx="parcel"]').forEach(el => piirra(el, parcelCtx));
     const demoRoot = document.querySelector('.estimate-root[data-ctx="demo"]');
-    if (demoRoot) demoRoot.innerHTML = panelHtml(demoCtx);
+    if (demoRoot) piirra(demoRoot, demoCtx);
 }
 
 function cardHtml(ctx) {
@@ -463,6 +474,8 @@ function wireOnce() {
     if (wired) return;
     wired = true;
     kytkeTarjousvertailu({ ctxOf, piirra: renderAll, alueenNimi: regionName });
+    // Viive: lomakkeen napin painallus ehtii perille ennen piirtoa
+    document.addEventListener('focusout', () => setTimeout(() => { if (renderOdottaa) renderAll({ taustalla: true }); }, 400));
     purchases.onChange(() => {
         renderAll();
         if (purchases.isEntitled() && parcelCtx.pendingParcel !== undefined) {

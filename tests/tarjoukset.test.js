@@ -163,19 +163,25 @@ describe('osio Arvio-välilehdellä', () => {
         expect(teksti()).toContain('Mukana 1/2');
     });
 
-    it('kesken lomakkeen valmistuva hintahaku ei hävitä syötettyä', async () => {
+    it('kesken kirjoittamisen valmistuva hintahaku ei vie kohdistusta eikä syötettyä', async () => {
         let valmis;
         const hinnat = await hinnasto.hae();
         hinnasto.hae = () => new Promise(r => { valmis = () => r(hinnat); });
         await avaa();
         $('[data-trj="lisaa"]').click();
         const el = $('.trj-hinta');
+        el.focus();
         el.value = '85';
         el.dispatchEvent(new Event('input', { bubbles: true }));
         valmis();
         await flush();
-        expect($('.trj-hinta')).not.toBe(el);
+        expect(document.activeElement).toBe(el);
+        expect($('.trj-aluehinta:not(th)').textContent).toBe('–');
+        // Kentästä poistuttua alueen hinta tulee näkyviin ja syötetty säilyy
+        el.blur();
+        await new Promise(r => setTimeout(r, 450));
         expect($('.trj-hinta').value).toBe('85,00');
+        expect($('.trj-aluehinta:not(th)').textContent).toBe('80,00');
     });
 
     it('virheellinen hinta merkitään, tyhjä tarjous katoaa, poisto vahvistetaan', async () => {
